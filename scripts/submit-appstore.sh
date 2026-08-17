@@ -65,7 +65,7 @@ submit() {
   print "=== build + upload + SUBMIT FOR REVIEW (fastlane mac submit) ==="
   print "    Builds the App-Store .pkg (upload-only; Gatekeeper rejects it locally —"
   print "    never install it), uploads, pushes metadata/age-rating/pricing, submits."
-  cd fastlane && bundle exec fastlane mac submit
+  cd fastlane && fastlane mac submit
 }
 
 upload_video() {

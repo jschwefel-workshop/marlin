@@ -1,0 +1,3 @@
+Marlin requires no account or login. Launch the app and all features are immediately available.
+
+This is the first submission of a new app. A demo video walking through launch and the core features (Markdown editing, live preview, find/replace, settings) is attached to App Review Information.

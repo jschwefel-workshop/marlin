@@ -1,32 +1,56 @@
-# Marlin — App Store submission, step by step
+# Marlin — App Store submission
 
-Marlin is a **brand-new app** (new bundle id `io.github.jschwefel-workshop.marlin`),
-submitted fresh at **1.0.0**. medit's rejected 2.10.0 submission is abandoned and
-unrelated. This is the first submission of a new app, so expect the Guideline 2.1
-"Information Needed" flow (Notes + the demo video) — everything for it is prepared.
+Marlin is a **brand-new app** (bundle id `io.github.jschwefel-workshop.marlin`),
+submitted fresh at **1.0.0**.
 
-**What is scriptable vs. not** (verified this session, not from memory):
-- **Scriptable** (App Store Connect API via your App-Manager key): create the app
-  record, metadata, pricing, age rating, copyright, review contact + Notes, upload
-  the build, submit for review. → `scripts/submit-appstore.sh` (below) drives these.
-- **Also scriptable (verified against the live API this session):**
-  - **Attach the demo video** — the `appStoreReviewAttachments` API exists and works
-    with the App-Manager key: POST create (`fileName` + `fileSize` + the
-    `appStoreReviewDetail` relationship) → PUT the bytes to the returned
-    `uploadOperations` URL → PATCH `uploaded:true` + md5. `submit-appstore.sh video`
-    does this. *(We never tried it during the medit rejection — it turns out to be
-    fully automatable.)*
-  - **Signing certs already EXIST** — no Admin key, no origination needed. The team's
-    Apple Distribution cert is already in the keychain; the Mac Installer Distribution
-    cert is escrowed in 1Password ("Apple identities (.p12) escrow — all four,
-    P46UWRKPX9"). Import it into the keychain (Step 0c) — that's all.
-- **NOT scriptable — genuinely manual, once:**
-  1. **Register the bundle id** on the Developer portal (if `produce` doesn't auto-create it).
-  2. **App Privacy → Publish** — no API exists; portal-only, once per app.
+---
 
-**Signing certs — current status (resolved 2026-08-17):** ALL required certs are in
-the login keychain and escrowed. Nothing to create for a normal submission. See Step 0c
-for the recovery path if a cert is ever lost.
+## ⚡ QUICK START — run one script
+
+```
+cd ~/repositories/jschwefel-workshop/marlin
+scripts/ship-it.sh
+```
+
+That's it. `ship-it.sh` does the whole first submission in the correct order and
+**stops only at the two browser steps Apple gives no API for**, printing exactly what to
+click each time and waiting for you to press Return:
+
+- **(A) Register the bundle id** — only if it isn't registered yet (the script checks and
+  tells you). Usually already done.
+- **(B) App Privacy → Publish** — "Data Not Collected", once per app, portal only.
+
+Everything else — create the app record, push metadata + age rating, build + sign +
+export the `.pkg`, upload it, submit for review, and attach the demo video — is automated.
+When it finishes, Marlin is submitted; it goes live automatically once Apple approves.
+
+**After Apple APPROVES (not before), tag the release:**
+```
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+**If something fails mid-run**, the script prints the exact error and stops; nothing is
+left half-done that a re-run can't pick up. The sections below explain each stage and
+the recovery paths — you only need them if a step errors.
+
+---
+
+## What's automated vs. manual (verified this session against the live API + the scripts)
+
+- **Automated** (App Store Connect API via the App-Manager key `UU57HJ85V8`): create the
+  app record, metadata, age rating (4+), copyright/IDFA/export-compliance/content-rights,
+  **App Review contact + Notes** (`fastlane/metadata/review_information/`), build upload,
+  submit for review, and **attaching the demo video** (`appStoreReviewAttachments` API).
+- **Manual — genuinely no API, once each:**
+  1. **Register the bundle id** (only if not already registered).
+  2. **App Privacy → Publish** — portal only, once per app.
+- **Pricing** is NOT set via fastlane (a `deliver` bug rejects the request) — Marlin is
+  Free and a new app defaults to no price; if a price ever needs setting, do it in the
+  ASC UI. Not a blocker for a free app.
+
+**Signing certs — RESOLVED (2026-08-17):** both required identities are in the login
+keychain and escrowed (Apple Distribution + Mac Installer Distribution). `ship-it.sh`
+checks for them and refuses to run if either is missing. Recovery: Step 0c.
 
 ---
 
@@ -112,55 +136,50 @@ cert, and Gatekeeper WILL reject it locally — that's expected; never `installe
 pkgutil --check-signature build/appstore-export/*.pkg   # expect "3rd Party Mac Developer Installer"
 ```
 
-**Upload** — either lane below (both use the App-Manager key):
+**Upload only** (rarely needed by hand — the stage list below does upload+submit together
+via `fastlane mac submit_binary`; use this only to upload a `.pkg` in isolation):
 ```
 xcrun altool --upload-app -f build/appstore-export/*.pkg -t macos \
   --apiKey UU57HJ85V8 --apiIssuer c496b8e1-2e58-434c-8972-8eab97ec6db0
-# or: fastlane mac submit  (Step 1 #8 wraps this + submits for review)
 ```
+*(Do NOT use the plain `fastlane mac submit` lane on a first submission — it crashes on a
+brand-new app, fastlane #20538. `ship-it.sh` uses `submit_binary` instead.)*
 
-Everything from here (create record, metadata, submit, attach video) is Step 1.
-
----
-
-## Step 1 — create the app record + push everything (SCRIPTED)
-
-Run: `scripts/submit-appstore.sh`  (walks these, pausing where a manual step is due)
-
-It performs, via the API:
-1. **Create the ASC app record** — name "Marlin: Text & Markdown Editor", primary
-   language en-US, bundle id, SKU "Marlin", DEVELOPER_TOOLS category.
-2. **Pricing** — Free (must be set explicitly; a new app has none and it blocks submit).
-3. **Metadata** (en-US) from `fastlane/metadata/` — description, keywords, subtitle,
-   promo text, release notes, URLs; **10 screenshots**.
-4. **Age rating** — 4+ (from `fastlane/metadata/rating_config.json`).
-5. **Copyright**, content rights, IDFA=none, export compliance.
-6. **App Review contact** — Jason Schwefel, phone with country code.
-7. **App Review Notes** — the items 2-7 answers from `REVIEW-NOTES.md` (a first
-   submission needs these or it draws a 2.1 rejection).
-8. **Build**: `scripts/build-appstore.sh` → the `.pkg` (App-Store-signed, upload-only;
-   Gatekeeper rejects it locally — never install it to test). Uploads it.
-9. **Release option** — automatic after approval.
+This whole stage is what `ship-it.sh` step 3 automates; the stage list below covers the rest.
 
 ---
 
-## Step 2 — the manual gates (portal, by hand)
+## What `ship-it.sh` runs, stage by stage (reference — you don't drive these by hand)
 
-**2a. App Privacy** → App Store Connect → Marlin → **App Store → Trust & Safety →
-App Privacy** → answer **"Data Not Collected"** → **Publish** (top-right). Persists
-across versions. *Skipping this fails submission: "You must have published answers to
-your app's data usages."*
+The orchestrator (`scripts/ship-it.sh`) runs these in order. Each stage is a proven
+lane/script; this list is so you can read or resume a single stage if a run errors.
 
-**2b. Attach the demo video** to App Review Information (or, after a 2.1 rejection, as
-a Resolution Center reply). File: **`docs/app-store/appstore-demo.mov`** (2.6 min,
-launch-first, Marlin-branded, core-feature flow — already verified).
+1. **Create the ASC app record** — `scripts/submit-appstore.sh create` (`fastlane produce`):
+   name "Marlin: Text & Markdown Editor", en-US, bundle id, SKU "Marlin".
+   → then **PAUSE (A)**: register the bundle id in the portal only if produce couldn't.
+2. **Metadata + age rating** — `fastlane mac metadata`: description, keywords, subtitle,
+   promo text, release notes, URLs, category (DEVELOPER_TOOLS), **5 screenshots**
+   (`fastlane/screenshots/en-US/`), age rating 4+ (`metadata/rating_config.json`), and
+   the App Review contact/notes (`metadata/review_information/`).
+   → then **PAUSE (B)**: App Privacy → Publish (below).
+3. **Build + sign + export** — `scripts/build-appstore.sh` → `build/appstore-export/*.pkg`
+   (universal, sandboxed, Apple Distribution + installer cert; upload-only — Gatekeeper
+   rejects it locally, never install it to test).
+4. **Upload + submit** — `fastlane mac submit_binary`: uploads the `.pkg` and submits for
+   review with copyright/IDFA=none/export-compliance/content-rights set, `automatic_release`.
+   *(Uses `submit_binary`, NOT the plain `submit` lane — the latter crashes on a brand-new
+   app, fastlane #20538. This is the first-app-safe path.)*
+5. **Attach the demo video** — `scripts/submit-appstore.sh video`
+   (`appStoreReviewAttachments` API): `docs/app-store/appstore-demo.mov`.
 
----
+**The App Privacy pause (B)** — App Store Connect → Marlin → **App Store → App Privacy**
+→ answer **"Data Not Collected"** → **Publish** (top-right). Persists across versions.
+*Skipping it fails submission: "You must have published answers to your app's data usages."*
 
-## Step 3 — submit for review (SCRIPTED, in Step 1's script or standalone)
-
-`fastlane mac submit` (or the script's final stage) does **Submit for Review** with
-`automatic_release: true`. Once Apple approves, Marlin goes live on its own.
+**Resuming a single stage** if `ship-it.sh` stopped on an error:
+- build still processing at submit time → `(cd fastlane && fastlane mac submit_only)`
+- re-attach the video → `scripts/submit-appstore.sh video`
+- rebuild only → `scripts/build-appstore.sh`
 
 ---
 
@@ -187,3 +206,5 @@ git tag v1.0.0 && git push origin v1.0.0
 | Demo video | `docs/app-store/appstore-demo.mov` |
 | Notes text | `docs/app-store/REVIEW-NOTES.md` |
 | Category | Developer Tools · Price: Free |
+| Review contact | Jason Schwefel · +1 414 617 2510 · jason.schwefel78@gmail.com (`fastlane/metadata/review_information/`) |
+| Run it | `scripts/ship-it.sh` |
