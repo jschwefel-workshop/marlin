@@ -6,7 +6,7 @@
     "../setups/launch-demo.json"
   ],
   "target": {
-    "path": "/Applications/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--no-auto-preview",
       "--open-folder",

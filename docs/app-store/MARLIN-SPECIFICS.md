@@ -9,7 +9,7 @@ The concrete values that fill [`BLUEPRINT.md`](BLUEPRINT.md) for marlin. See als
 |---|---|
 | Bundle ID | `io.github.jschwefel-workshop.marlin` |
 | Team ID | `P46UWRKPX9` |
-| ASC app id | `6801214855` |
+| ASC app id | _(none yet — Marlin is a NEW app record; created when the owner registers the bundle id)_ |
 | App record name | `Marlin: Text & Markdown Editor` |
 | SKU | `Marlin` |
 | Category | `DEVELOPER_TOOLS` |
@@ -45,12 +45,12 @@ cd fastlane && bundle exec fastlane mac submit
 ```
 
 ## Current status (2026-08-13) — ✅ SUBMITTED, WAITING_FOR_REVIEW
-Marlin **2.10.0 (build 323)** was submitted to the Mac App Store; version + reviewSubmission
+Marlin has **not been submitted** yet. It is a fresh app at **1.0.0**; the medit history (a 2.10.0 that was rejected under 4.3(a) for a name/concept collision) belongs to the OLD medit app record, not Marlin.
 both `WAITING_FOR_REVIEW`. Release option: **Automatic after approval** (`releaseType =
 AFTER_APPROVAL`) — goes live on its own once Apple approves, no Release click.
 
 How it got there (all verified via ASC API):
-- ✅ Version 2.10.0; full `swift test` green (482/0).
+- Version **1.0.0**; full `swift test` green (485/0).
 - ✅ Signed `.pkg` — installer cert self-provisioned by `xcodebuild -allowProvisioningUpdates`
   + the **temporary Admin key `53JMS944WU`** (App-Manager key cannot; see BLUEPRINT Signing).
   The cert is **cloud-managed**, so future exports re-need an Admin key UNTIL a local
@@ -74,7 +74,7 @@ A release has TWO separate signed artifacts. Building one does NOT produce the o
   accepts it, it installs and launches, and it's what a non-store user downloads. **Install
   THIS one locally** to run/demo/test the shipped build.
 
-**2.10.0 status:** App Store `.pkg` submitted (above). Developer-ID **`build/marlin-v2.10.0.zip`**
+**1.0.0 status:** App Store `.pkg` submitted (above). Developer-ID **`build/marlin-v1.0.0.zip`**
 built 2026-08-14 (notarised, stapled, Gatekeeper-accepted, build 328) and **installed to
-`/Applications/marlin.app`** — that is the runnable 2.10.0. (An earlier `build/marlin-v2.9.3.zip`
-from 2026-08-08 was only a pipeline proof, NOT 2.10.0 — do not confuse them.)
+`/Applications/marlin.app`** — that is the runnable 1.0.0. (An earlier `build/marlin-v2.9.3.zip`
+from 2026-08-08 was only a pipeline proof, NOT 1.0.0 — do not confuse them.)

@@ -17,11 +17,39 @@ echo "AutoPilot: $APVER (need >= 3.6.3 for launch capture)"
 
 # Stage fixtures the sandboxed app reads from /tmp.
 uitests/stage-fixtures.sh >/dev/null
+# The demo does NOT use wrapline.txt (that's home-on-wrapped-line's fixture); remove
+# it so no stale Recent/LaunchServices reference can pop a Finder "can't be found"
+# alert into frame 0.
+rm -f /tmp/marlin-ap-wrapline.txt
 
-# marlin must NOT be running so the launch itself is filmed.
-pkill -x marlin 2>/dev/null || true
-sleep 1
-pgrep -x marlin >/dev/null && { echo "ERROR: marlin still running — launch won't be captured"; exit 1; }
+# Clean the SCREEN state: dismiss any stray dialog left over from prior runs and
+# close Finder windows — a leftover alert would be captured at frame 0 by
+# --record-display. (This is why a clean-desktop take needs an explicit sweep.)
+osascript -e 'tell application "System Events" to key code 53' 2>/dev/null || true
+osascript -e 'tell application "Finder" to close every window' 2>/dev/null || true
+
+# ORDER MATTERS: kill Marlin FIRST, before clearing session state. Marlin RE-SAVES
+# `sessionWindows` when it quits, so clearing the key while it is still running gets
+# overwritten by the quit-time save — the stale wrapline tab comes back and pops a
+# Finder "can't be found" alert into frame 0. Kill → wait for the quit-save → then
+# clear, so our clear is the LAST write.
+pkill -x Marlin 2>/dev/null || true
+sleep 2
+pgrep -x Marlin >/dev/null && { echo "ERROR: Marlin still running — launch won't be captured"; exit 1; }
+
+# Session hygiene (now that Marlin is fully quit): clear the session-restore keys so
+# no stale tab/folder is reopened. `sessionWindows` = the tabs Marlin reopens;
+# `sidebarRootBookmarks` = the folder roots. Keep the sidebar visible (showSidebar ON)
+# so the sidebar segment renders. Do NOT pass --reset-state to the demo — it resets
+# showSidebar OFF mid-flow and breaks the sidebar segment.
+defaults delete io.github.jschwefel-workshop.marlin sessionWindows 2>/dev/null || true
+defaults delete io.github.jschwefel-workshop.marlin sidebarRootBookmarks 2>/dev/null || true
+defaults write io.github.jschwefel-workshop.marlin showSidebar -bool true
+# Clear the macOS Recent Documents shared file list for Marlin — the REAL source of a
+# stale "marlin-ap-wrapline.txt can't be found" Finder alert (it lives in
+# ~/Library/Application Support/com.apple.sharedfilelist, NOT in Marlin's defaults).
+rm -f "$HOME/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/io.github.jschwefel-workshop.marlin.sfl4" 2>/dev/null || true
+killall cfprefsd 2>/dev/null || true
 
 mkdir -p build
 rm -f "$RAW"

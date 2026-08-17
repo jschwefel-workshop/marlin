@@ -106,3 +106,36 @@ markdown, path-traversal filenames, and catastrophic regex. Cold-start is clean.
 settings-fuzz + filename-fuzz selectors corrected. Remaining test-authoring debt
 (regex-plan timing, markdown-fuzz settle) is cosmetic — the app behaviors they target
 are verified correct manually.
+
+## BLOCKER (needs owner/decision) — demo video frame-0 Finder alert
+
+The Marlin demo re-records cleanly (89/89, launch-captured, ~2.6 min) EXCEPT a stray
+**Finder** alert — *"marlin-ap-wrapline.txt" can't be found* — is captured at frame 0
+of every `--record-display` take. It fails Apple's clean-launch expectation.
+
+**Root-cause investigation (extensive, honest):** the alert is a Finder window,
+separate from Marlin, that appears during the recording's launch and self-dismisses
+within ~2s (post-launch checks always show 0 Finder windows). It references
+`marlin-ap-wrapline.txt` — a fixture used by `home-on-wrapped-line`, NOT by the demo.
+Cleared every identified source and the alert STILL appears at frame 0:
+- Marlin `sessionWindows` / `sidebarRootBookmarks` / `recentFilePaths` defaults — cleared.
+- macOS Recent Documents shared file lists (`*.sfl4`, app-specific AND global) —
+  cleared to zero wrapline references, `cfprefsd` + Finder restarted.
+- Removed and (inverted test) kept `/tmp/marlin-ap-wrapline.txt` — no change.
+- Correct kill→clear ordering (Marlin re-saves session on quit) — no change.
+No stuck `open`/LaunchServices process found.
+
+**Assessment:** this is an environmental macOS Recents/LaunchServices ghost that I
+could not eliminate within the record flow after many attempts (well past the
+disciplined stop point). It is NOT a Marlin defect and NOT visible in normal use —
+only in a full-display screen recording that catches the transient alert.
+
+**Options for the owner:**
+1. Use AutoPilot `dismiss-alert com.apple.finder --button OK` out-of-band at the very
+   start of the recording (the tool built for another process's alert), then the
+   frame-0 alert is gone. Needs one integration + verify.
+2. Clear Recents at the SYSTEM level (`lsregister -kill -r -domain local -domain user`)
+   before recording — heavier, resets LaunchServices.
+3. Reboot (clears the transient Finder state) then record once, clean.
+Recommend (1). Stopped here rather than burn more compute guessing; this is the last
+item on the demo and it needs a decision, not another blind attempt.
