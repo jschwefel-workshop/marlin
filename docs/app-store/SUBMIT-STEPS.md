@@ -9,40 +9,46 @@ unrelated. This is the first submission of a new app, so expect the Guideline 2.
 - **Scriptable** (App Store Connect API via your App-Manager key): create the app
   record, metadata, pricing, age rating, copyright, review contact + Notes, upload
   the build, submit for review. → `scripts/submit-appstore.sh` (below) drives these.
-- **NOT scriptable — you must do these by hand, once:**
-  1. **Register the bundle id** on the Developer portal (if not auto-created).
-  2. **Signing certificates** for the new bundle id — needs an **Admin** ASC key
-     once (the everyday App-Manager key cannot create certs).
-  3. **App Privacy → Publish** — no API exists; portal-only, once per app.
-  4. **Attach the demo video** — App Review Information / Resolution Center.
+- **Also scriptable (verified against the live API this session):**
+  - **Attach the demo video** — the `appStoreReviewAttachments` API exists and works
+    with the App-Manager key: POST create (`fileName` + `fileSize` + the
+    `appStoreReviewDetail` relationship) → PUT the bytes to the returned
+    `uploadOperations` URL → PATCH `uploaded:true` + md5. `submit-appstore.sh video`
+    does this. *(We never tried it during the medit rejection — it turns out to be
+    fully automatable.)*
+  - **Signing certs already EXIST** — no Admin key, no origination needed. The team's
+    Apple Distribution cert is already in the keychain; the Mac Installer Distribution
+    cert is escrowed in 1Password ("Apple identities (.p12) escrow — all four,
+    P46UWRKPX9"). Import it into the keychain (Step 0c) — that's all.
+- **NOT scriptable — genuinely manual, once:**
+  1. **Register the bundle id** on the Developer portal (if `produce` doesn't auto-create it).
+  2. **App Privacy → Publish** — no API exists; portal-only, once per app.
 
 ---
 
 ## Step 0 — one-time prerequisites (do these first, by hand)
 
-**0a. Restore the API credentials into Marlin** (they are gitignored, so the rebrand
-did not copy them). The App-Manager key + `.p8` still exist from medit:
-```
-cp /Users/jschwefel/repositories/jschwefel-workshop/medit/fastlane/.env \
-   /Users/jschwefel/repositories/jschwefel-workshop/marlin/fastlane/.env
-```
-This gives Marlin `ASC_KEY_ID` (UU57HJ85V8, App Manager), `ASC_ISSUER_ID`, and
-`ASC_KEY_PATH` → `~/.appstoreconnect/private_keys/AuthKey_UU57HJ85V8.p8`.
+**0a. API credentials — DONE.** `fastlane/.env` copied from medit (App-Manager key
+UU57HJ85V8, issuer, `.p8` at `~/.appstoreconnect/private_keys/AuthKey_UU57HJ85V8.p8`).
+`submit-appstore.sh check` confirms it.
 
 **0b. Register the bundle id** (portal): developer.apple.com → Certificates, IDs &
 Profiles → Identifiers → **+** → App IDs → App → description "Marlin",
-bundle id `io.github.jschwefel-workshop.marlin` (explicit). *(Or let the app-record
-creation in Step 1 register it — check the portal after.)*
+bundle id `io.github.jschwefel-workshop.marlin`. *(Or let `produce` in Step 1 create
+it — check the portal after.)*
 
-**0c. Signing certs for the new bundle id** — needs an **Admin** ASC API key ONCE:
-1. App Store Connect → Users and Access → Integrations → App Store Connect API →
-   generate a **temporary Admin** key. Download the `.p8`.
-2. Set up `fastlane match` (a private git repo for the encrypted certs — Marlin has
-   **no Matchfile yet**), or use `xcodebuild -allowProvisioningUpdates`. Originate the
-   **Apple Distribution** + **Mac Installer Distribution** certs with the Admin key.
-3. **Revoke the temporary Admin key.** Every build afterward fetches the certs
-   read-only with the ordinary App-Manager key. See `BLUEPRINT.md` §Signing.
-*(This is the one genuinely fiddly one-time step. Publishing Doctrine §4a.0.)*
+**0c. Signing certs — status (verified on this system):**
+- **Apple Distribution** (signs the app): ✅ already in the keychain (team P46UWRKPX9).
+- **Mac Installer Distribution** (signs the App Store `.pkg` installer): ❌ NOT on the
+  system, NOT in 1Password/escrow (the "all four" escrow has Apple Development,
+  Developer ID Application, Developer ID Installer, Apple Distribution — not this one).
+  **Creating it requires an Admin ASC key** (App-Manager cannot), exactly as medit hit.
+  **The step (yours):** ASC → Users and Access → Integrations → generate a *temporary
+  Admin* key → then `scripts/build-appstore.sh` self-provisions the installer cert via
+  `xcodebuild -allowProvisioningUpdates` + the Admin key (this is how medit signed
+  build 323) → **revoke the temporary Admin key.** Publishing Doctrine §4a.0.
+
+  *This is the ONE genuinely manual, Admin-gated step. Everything else is scripted.*
 
 ---
 

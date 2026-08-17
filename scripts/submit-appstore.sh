@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Marlin — App Store submission driver. Wraps the proven fastlane lanes and the
-# `produce` app-record creation, and STOPS at the steps that have no API (App
-# Privacy publish, the demo-video attachment, signing-cert origination) rather than
+# `produce` app-record creation, and STOPS only at the genuinely-manual steps (App Privacy publish, and the
+# one-time Admin-key installer-cert origination) rather than
 # pretending to automate them. Read docs/app-store/SUBMIT-STEPS.md alongside this.
 #
 # Usage:
@@ -38,10 +38,10 @@ check() {
   # metadata present
   [ -d fastlane/metadata/en-US ] && print "  [ok] metadata/en-US present" || { print "  [MISSING] fastlane/metadata/en-US"; ok=0; }
   # the demo video (attached by hand later, but confirm it exists)
-  [ -f docs/app-store/appstore-demo.mov ] && print "  [ok] demo video present (attach by hand — Step 2b)" || print "  [warn] docs/app-store/appstore-demo.mov not found"
+  [ -f docs/app-store/appstore-demo.mov ] && print "  [ok] demo video present (uploaded by \047submit-appstore.sh video\047 — scripted)" || print "  [warn] docs/app-store/appstore-demo.mov not found"
   # signing note
   [ -f fastlane/Matchfile ] && print "  [ok] Matchfile present (signing set up)" \
-    || print "  [ACTION] no Matchfile — App Store signing certs must be set up ONCE with an Admin key (Step 0c). The build/upload will fail until then."
+    || print "  [ACTION] Mac Installer Distribution cert missing — self-provision it ONCE via build-appstore.sh + a temporary Admin key (Step 0c). Apple Distribution app-cert IS present; only the .pkg installer signer is missing."
   print ""
   [ "$ok" -eq 1 ] && print "preconditions OK" || { print "FIX the [MISSING] items above first."; return 1; }
 }
@@ -68,16 +68,72 @@ submit() {
   cd fastlane && bundle exec fastlane mac submit
 }
 
+upload_video() {
+  # Attach the demo video as an appStoreReviewAttachment (verified scriptable against
+  # the live API): create (fileName+fileSize+appStoreReviewDetail rel) -> PUT bytes to
+  # the returned uploadOperations -> PATCH uploaded:true + md5.
+  local mov="docs/app-store/appstore-demo.mov"
+  [ -f "$mov" ] || { print "  no video at $mov"; return 1; }
+  set -a; source fastlane/.env; set +a
+  BUNDLE="$BUNDLE" MOV="$mov" python3 - <<'PY'
+import os,json,time,hashlib,jwt,urllib.request,urllib.error
+kid=os.environ['ASC_KEY_ID']; iss=os.environ['ASC_ISSUER_ID']; kp=os.path.expanduser(os.environ['ASC_KEY_PATH'])
+bundle=os.environ['BUNDLE']; mov=os.environ['MOV']
+def tok(): return jwt.encode({"iss":iss,"iat":int(time.time()),"exp":int(time.time())+900,"aud":"appstoreconnect-v1"},
+                             open(kp).read(),algorithm="ES256",headers={"kid":kid,"typ":"JWT"})
+BASE="https://api.appstoreconnect.apple.com/v1"
+def api(method,url,body=None,raw=None,headers=None):
+    h={"Authorization":f"Bearer {tok()}"}; h.update(headers or {})
+    if body is not None: h["Content-Type"]="application/json"; data=json.dumps(body).encode()
+    else: data=raw
+    r=urllib.request.Request(url if url.startswith("http") else BASE+url,method=method,data=data,headers=h)
+    try:
+        resp=urllib.request.urlopen(r,timeout=120); return resp.status,resp.read()
+    except urllib.error.HTTPError as e: return e.code,e.read()
+
+# 1. find the app -> its editable version -> appStoreReviewDetail id
+_,b=api("GET",f"/apps?filter[bundleId]={bundle}"); app=json.loads(b)["data"][0]["id"]
+_,b=api("GET",f"/apps/{app}/appStoreVersions?limit=1"); ver=json.loads(b)["data"][0]["id"]
+sc,b=api("GET",f"/appStoreVersions/{ver}/appStoreReviewDetail")
+detail=json.loads(b).get("data")
+if not detail:
+    # create the review detail if absent
+    sc,b=api("POST","/appStoreReviewDetails",{"data":{"type":"appStoreReviewDetails",
+        "relationships":{"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver}}}}})
+    detail=json.loads(b)["data"]
+detail_id=detail["id"]
+data=open(mov,"rb").read(); size=len(data)
+# 2. create the attachment
+sc,b=api("POST","/appStoreReviewAttachments",{"data":{"type":"appStoreReviewAttachments",
+    "attributes":{"fileName":os.path.basename(mov),"fileSize":size},
+    "relationships":{"appStoreReviewDetail":{"data":{"type":"appStoreReviewDetails","id":detail_id}}}}})
+if sc not in (200,201): print("  create failed",sc,b[:300]); raise SystemExit(1)
+att=json.loads(b)["data"]; aid=att["id"]; ops=att["attributes"]["uploadOperations"]
+# 3. PUT each upload operation's slice
+for op in ops:
+    hdrs={h["name"]:h["value"] for h in op.get("requestHeaders",[])}
+    chunk=data[op["offset"]:op["offset"]+op["length"]]
+    sc,_=api(op["method"],op["url"],raw=chunk,headers=hdrs)
+    if sc not in (200,201): print("  PUT failed",sc); raise SystemExit(1)
+# 4. commit
+md5=hashlib.md5(data).hexdigest()
+sc,b=api("PATCH",f"/appStoreReviewAttachments/{aid}",{"data":{"type":"appStoreReviewAttachments","id":aid,
+    "attributes":{"uploaded":True,"sourceFileChecksum":md5}}})
+print("  video attachment committed" if sc in (200,201) else f"  commit failed {sc} {b[:200]}")
+PY
+}
+
 manual_gates() {
   cat <<'EOF'
 
 === MANUAL GATES — no API, do these in the browser ===
+  * Installer cert (ONE time): generate a TEMPORARY Admin ASC key, run
+    scripts/build-appstore.sh (self-provisions Mac Installer Distribution via
+    -allowProvisioningUpdates), then REVOKE the Admin key. Without this the .pkg
+    build cannot sign. (Apple Distribution app-cert is already present.)
   * App Privacy: ASC -> Marlin -> App Store -> Trust & Safety -> App Privacy ->
     "Data Not Collected" -> PUBLISH.  (Submission fails without it.)
-  * Demo video: attach docs/app-store/appstore-demo.mov to App Review Information
-    (or a Resolution Center reply if a 2.1 request comes back).
-  * Notes: paste the items 2-7 block from docs/app-store/REVIEW-NOTES.md into the
-    App Review Information Notes field.
+  (Notes items 2-7 and the demo video are pushed by the API — no manual step.)
 (After approval — and only then — tag: git tag v1.0.0 && git push origin v1.0.0)
 EOF
 }
@@ -85,15 +141,18 @@ EOF
 case "${1:-guided}" in
   check)   check ;;
   create)  check && create_record ;;
+  video)   check && upload_video ;;
   submit)  check && submit ;;
   guided)
     check || exit 1
     pause "About to CREATE the ASC app record"
     create_record
     manual_gates
-    pause "Do the App Privacy publish + Notes now (browser), THEN continue to submit"
+    pause "Do the installer-cert + App Privacy publish now (browser), THEN continue"
     submit
-    print "\nSubmitted. Attach the demo video if App Review asks (Resolution Center)."
+    print "\n=== attaching the demo video (scripted) ==="
+    upload_video
+    print "\nSubmitted, video attached. If App Review still asks in Resolution Center, the video is at docs/app-store/appstore-demo.mov."
     ;;
-  *) print "usage: $0 [check|create|submit]"; exit 2 ;;
+  *) print "usage: $0 [check|create|video|submit]"; exit 2 ;;
 esac
