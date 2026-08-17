@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.1",
+  "name": "Folders pane: opening a SECOND file still works (after the first)",
+  "comment": "Regression for 'cannot open any file from the Folders pane after the first one'. Expands the folder, double-clicks s-alpha.txt, then s-bravo.txt; both must open as tabs in ONE window (the second open must not be swallowed and must not spawn a separate window). Requires the Debug build (sandbox off) and the staged folder fixture.",
+  "target": {
+    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "launchArgs": [
+      "--reset-state",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 8000,
+    "retryIntervalMs": 150
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "wait-root",
+      "action": "waitFor",
+      "target": {
+        "identifier": "sidebarRow:marlin-ap-folder"
+      },
+      "args": {
+        "present": true
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "expand-folder",
+      "action": "doubleClick",
+      "target": {
+        "identifier": "sidebarRow:marlin-ap-folder"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "settle-expand",
+      "action": "wait",
+      "args": {
+        "seconds": 1
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "wait-alpha",
+      "action": "waitFor",
+      "target": {
+        "identifier": "sidebarRow:s-alpha.txt"
+      },
+      "args": {
+        "present": true
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "open-alpha",
+      "action": "doubleClick",
+      "target": {
+        "identifier": "sidebarRow:s-alpha.txt"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "settle-a",
+      "action": "wait",
+      "args": {
+        "seconds": 1
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "assert-alpha",
+      "action": "assert",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "sidebar alpha contents"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "open-bravo",
+      "action": "doubleClick",
+      "target": {
+        "identifier": "sidebarRow:s-bravo.txt"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "settle-b",
+      "action": "wait",
+      "args": {
+        "seconds": 1
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "shot",
+      "action": "screenshot",
+      "args": {
+        "path": "/tmp/marlin-uitests/sidebar-second.png"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "assert-bravo",
+      "action": "assert",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "sidebar bravo contents"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "one-window",
+      "action": "assert",
+      "target": {
+        "role": "AXWindow"
+      },
+      "assert": {
+        "property": "count",
+        "op": "equals",
+        "expected": "1"
+      },
+      "level": "happyPath"
+    },
+    {
+      "id": "quit",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

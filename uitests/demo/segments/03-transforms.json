@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 03 — text transforms (sort, case) and column/block editing",
+  "comment": "Feature cluster 3 (transforms + block editing). Switches to the demo-cols.txt tab (aligned columns), selects all, sorts lines ascending (rows visibly reorder alpha..echo), shows Capitalize, then toggles Column Selection Mode (cmd+opt+b) so the BLK pill (columnModeLabel) appears, and toggles it back off. Menus/ids proven by uitests/column-select.json. Switch tabs via the Window menu; editorTextView is present on this code/text tab.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "tx-show-cols-tab",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Window",
+          "marlin-ap-demo-cols.txt"
+        ]
+      }
+    },
+    {
+      "id": "tx-wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "tx-settle-tab",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "tx-focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "tx-select-all-sort",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+a"
+      }
+    },
+    {
+      "id": "tx-sort-ascending",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Edit",
+          "Text",
+          "Sort Lines Ascending"
+        ]
+      }
+    },
+    {
+      "id": "tx-pause-sorted",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "tx-select-all-case",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+a"
+      }
+    },
+    {
+      "id": "tx-capitalize",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Edit",
+          "Text",
+          "Capitalize"
+        ]
+      }
+    },
+    {
+      "id": "tx-pause-capitalized",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "tx-column-mode-on",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+opt+b"
+      }
+    },
+    {
+      "id": "tx-wait-blk-pill",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "columnModeLabel"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "tx-pause-blk",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "tx-column-mode-off",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+opt+b"
+      }
+    },
+    {
+      "id": "tx-pause-blk-off",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "tx-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

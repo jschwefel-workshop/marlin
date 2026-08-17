@@ -1,0 +1,243 @@
+{
+  "schemaVersion": "1.1",
+  "name": "page-nav: Page Down / Page Up move the caret (not just the viewport)",
+  "comment": "Verifies the PgUp/PgDn fix that the unit tests could NOT hard-gate (AppKit's default already moves the caret in the headless harness). AppKit's stock pageDown:/pageUp: scroll the viewport but leave the insertion point behind; marlin overrides them to move the caret one visible page. AP reads the status-bar 'positionLabel' (Ln X, Col Y), which reports the caret's LOGICAL line — so a caret that actually moves shows a changed line number, and a caret left behind shows Ln 1 unchanged. That is a real machine-verifiable gate for this behavior. Uses the ISOLATED aptest bundle. Requires staged fixtures (long.txt, 122 lines) + status bar visible (default on).",
+  "target": {
+    "path": "/tmp/marlin-aptest.app",
+    "launchArgs": [
+      "--reset-state"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-long.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 150
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "wait-status",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "positionLabel"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "caret-to-top",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "ctrl+home"
+      }
+    },
+    {
+      "id": "settle-top",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "assert-at-line-1",
+      "action": "assert",
+      "level": "happyPath",
+      "target": {
+        "identifier": "positionLabel"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "Ln 1,"
+      }
+    },
+    {
+      "id": "page-down-1",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "pagedown"
+      }
+    },
+    {
+      "id": "settle-pd1",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "shot-after-pagedown",
+      "action": "screenshot",
+      "level": "happyPath",
+      "args": {
+        "path": "/tmp/marlin-uitests/pagenav-after-pagedown.png"
+      }
+    },
+    {
+      "id": "assert-not-line-1",
+      "action": "assert",
+      "level": "happyPath",
+      "target": {
+        "identifier": "positionLabel"
+      },
+      "assert": {
+        "property": "value",
+        "op": "matches",
+        "expected": "Ln ([2-9]|[1-9][0-9]+),"
+      }
+    },
+    {
+      "id": "page-down-2",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "pagedown"
+      }
+    },
+    {
+      "id": "settle-pd2",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "page-up-1",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "pageup"
+      }
+    },
+    {
+      "id": "settle-pu1",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "shot-after-pageup",
+      "action": "screenshot",
+      "level": "happyPath",
+      "args": {
+        "path": "/tmp/marlin-uitests/pagenav-after-pageup.png"
+      }
+    },
+    {
+      "id": "caret-to-top-2",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "ctrl+home"
+      }
+    },
+    {
+      "id": "assert-back-line-1",
+      "action": "assert",
+      "level": "happyPath",
+      "target": {
+        "identifier": "positionLabel"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "Ln 1,"
+      }
+    },
+    {
+      "id": "page-up-at-top-noop",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "pageup"
+      }
+    },
+    {
+      "id": "assert-still-line-1",
+      "action": "assert",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "positionLabel"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "Ln 1,"
+      }
+    },
+    {
+      "id": "window-alive",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "quit",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

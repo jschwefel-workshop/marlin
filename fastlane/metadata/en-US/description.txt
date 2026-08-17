@@ -1,0 +1,32 @@
+Marlin is a fast, native macOS text editor for code, plain text, and Markdown — built with AppKit so it feels like it belongs on the Mac. No Electron, no plugins to install, no heavyweight runtime. Just a real Mac app that opens instantly and handles Markdown out of the box.
+
+MARKDOWN, BUILT IN
+• A live preview of your Markdown, right beside your text — full GitHub-Flavored Markdown: tables, fenced code blocks, task lists, headings, blockquotes, and autolinked URLs. Find within the preview highlights matches as you go.
+• A one-click formatting toolbar for Markdown files.
+• Native Markdown printing — the printed page is drawn natively (custom code panels, bordered tables, heading rules), not a screenshot of a web page.
+• Open a .md file straight into the preview, or toggle it anytime.
+
+EDITING
+• Syntax highlighting for 70+ languages, auto-detected (and from shebang lines).
+• Light/dark themes that follow your system appearance.
+• Line numbers, soft word wrap, auto-indent, and auto-closing brackets.
+• Rainbow brackets — matching pairs colored by depth, with the caret's pair emphasized.
+• Text-size zoom, Show Invisibles, and strip-trailing-whitespace-on-save.
+
+FIND & NAVIGATE
+• A real regex find & replace bar with match-case and capture-group replacement.
+• Find in All Tabs — search every open document at once and jump to a result.
+• Go to Line.
+
+POWER TOOLS
+• Column (block) editing — select a vertical rectangle and type, delete, or copy across many rows at once. Great for tidying aligned terminal output.
+• Sort Lines and Change Case.
+• A live word / line / character count in the status bar.
+
+FILES & SESSIONS
+• An optional multi-root folder sidebar with a Recent Files pane.
+• Native window tabs; drag files in from Finder to open them.
+• Reopens your last session and remembers your window's size and position.
+• Faithful encoding handling (UTF-8/16/32, BOM-aware) and LF/CRLF line endings.
+
+Marlin runs in the macOS App Sandbox and collects no data of any kind. It's free and open source under the MIT license.

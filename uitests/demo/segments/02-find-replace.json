@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 02 — find & replace with live match count",
+  "comment": "Feature cluster 2 (find/replace/navigate). Assumes we are on the demo.swift code tab with the editorTextView present (the launch setup leaves it there). Opens the custom find bar (cmd+f), types a term to show the live match count (findStatusLabel), opens Find and Replace, types a replacement, runs Replace All (AXButton 'All'), then closes the bar with escape. Selectors/menus proven by uitests/find-replace.json. Note: type uses focus:false after the field is focused by cmd+f / the field's own focus, per the marlin type-reclick gotcha.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "fr-focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "fr-open-find",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+f"
+      }
+    },
+    {
+      "id": "fr-wait-find-field",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "findField"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "fr-type-find",
+      "action": "type",
+      "level": "happyPath",
+      "target": {
+        "identifier": "findField"
+      },
+      "args": {
+        "text": "greet",
+        "focus": false
+      }
+    },
+    {
+      "id": "fr-pause-count",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "fr-open-replace",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Find",
+          "Find and Replace…"
+        ]
+      }
+    },
+    {
+      "id": "fr-wait-replace-field",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "replaceField"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "fr-type-replace",
+      "action": "type",
+      "level": "happyPath",
+      "target": {
+        "identifier": "replaceField"
+      },
+      "args": {
+        "text": "welcome",
+        "focus": false
+      }
+    },
+    {
+      "id": "fr-pause-replace-typed",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "fr-replace-all",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "role": "AXButton",
+        "title": "All"
+      }
+    },
+    {
+      "id": "fr-pause-after-replace",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "fr-close-find",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "role": "AXButton",
+        "title": "Done"
+      }
+    },
+    {
+      "id": "fr-pause-closed",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "fr-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

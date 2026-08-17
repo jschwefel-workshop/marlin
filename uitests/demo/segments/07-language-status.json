@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 07 — status bar: manual language selection",
+  "comment": "Feature cluster 7 (status bar + document info). On the demo.swift code tab, clicks the language indicator in the status bar (languageButton) to open the language menu, then picks a language to override auto-detection — showing marlin's manual language control. ids/flow proven by uitests/encoding-language-switch.json (languageButton -> AXMenuItem list). AXMenuItem index 2 selects a concrete language from the popup (index 0 is the 'Auto-Detect' header area). Returns to the code tab view; the status bar (positionLabel, documentStatsLabel) is visible throughout.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "ls-show-swift-tab",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Window",
+          "marlin-ap-demo.swift"
+        ]
+      }
+    },
+    {
+      "id": "ls-wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "ls-wait-language-button",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "languageButton"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "ls-pause-before",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "ls-open-language-menu",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "languageButton"
+      }
+    },
+    {
+      "id": "ls-pause-menu-open",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "ls-pick-language",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "role": "AXMenuItem",
+        "index": 2
+      }
+    },
+    {
+      "id": "ls-pause-picked",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "ls-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

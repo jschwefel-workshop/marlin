@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 01 — editor: syntax highlighting, line numbers, invisibles, rainbow brackets, typing",
+  "comment": "Feature cluster 1 (editing core). Standalone-runnable: includes the shared launch and ends with terminate. In the MASTER these launch/terminate wrappers are stripped and only the feature steps between them are chained. Starts on the demo.swift code tab (put frontmost by the launch setup). Shows: line-number gutter, Show Invisibles, Rainbow Brackets, then live typing into real code. All menu titles and the editorTextView id are proven by uitests/view-toggles.json and uitests/open-and-type.json.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "editor-show-line-numbers",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Line Numbers"
+        ]
+      }
+    },
+    {
+      "id": "editor-pause-line-numbers",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "editor-show-invisibles",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Invisibles"
+        ]
+      }
+    },
+    {
+      "id": "editor-pause-invisibles",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "editor-rainbow-brackets",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Rainbow Brackets"
+        ]
+      }
+    },
+    {
+      "id": "editor-pause-rainbow",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "editor-focus",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "editor-settle-focus",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "editor-type-code",
+      "action": "type",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "text": "\n\nfunc demo() {\n    print(\"typed live in marlin\")\n}\n",
+        "focus": false
+      }
+    },
+    {
+      "id": "editor-pause-after-type",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "editor-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

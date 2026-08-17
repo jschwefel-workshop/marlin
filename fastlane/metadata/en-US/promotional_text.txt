@@ -1,0 +1,1 @@
+A true macOS-native editor with built-in live Markdown preview — no Electron, no plugins. Plus syntax highlighting, regex find, a folder sidebar, and column editing.

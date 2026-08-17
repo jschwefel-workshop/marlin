@@ -1,0 +1,1 @@
+The first Mac App Store release of Marlin — a true macOS-native text editor with Markdown built in: a live GitHub-Flavored Markdown preview and native Markdown printing, plus syntax highlighting for 70+ languages, regex find & replace, a folder sidebar, column (block) editing, and a live word count. No Electron. Runs sandboxed, collects no data.

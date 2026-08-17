@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- marlin collects and transmits no data. Tracking is false; no collected data
+	     types. It does use two "required reason" APIs, declared below with Apple's
+	     standard reason codes (Apple enforces these even for no-data apps). -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<!-- UserDefaults: preferences, recent-files list, launch/session state.
+		     Reason CA92.1 = access info from defaults written by THIS app only. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<!-- File timestamps: the external-change guard reads the content modification
+		     date of the USER'S OPENED DOCUMENT to detect edits made outside the app,
+		     and the folder sidebar reflects on-disk state of user-granted folders.
+		     Reason 3B52.1 = timestamps/metadata of files or directories the user
+		     SPECIFICALLY GRANTED ACCESS TO (open panel / security-scoped bookmark) —
+		     NOT C617.1, which is only for files inside the app's own container. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>3B52.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

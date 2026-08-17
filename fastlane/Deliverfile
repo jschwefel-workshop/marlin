@@ -1,0 +1,31 @@
+# Shared deliver settings that apply to EVERY deliver invocation (the Fastfile lanes
+# set the per-lane toggles — skip_binary_upload, skip_screenshots, submit_for_review).
+#
+# Metadata is read from ./metadata (file per field). Auth is an App Store Connect API
+# key passed by the lane; nothing secret lives here or in git.
+
+# Category — matches LSApplicationCategoryType = public.app-category.developer-tools.
+primary_category("DEVELOPER_TOOLS")
+
+# Price — FREE. NOTE: `price_tier` is intentionally NOT set here. Pricing/availability
+# moved to a separate App Store Connect API that deliver 2.237.0 does not track correctly —
+# setting price_tier makes deliver send a now-removed `availableInNewTerritories` attribute
+# and Apple rejects the whole request ("unknown attribute on 'apps'"). marlin is free and a
+# new app defaults to no price set; pricing is set separately (ASC UI or the pricing API),
+# NOT through deliver. Keeping it out of deliver is what lets metadata/submit succeed.
+
+# Store version — DERIVED from the build's marketing version, never hardcoded. The
+# single source of truth is App/Info.plist's CFBundleShortVersionString (kept in sync
+# with the project's MARKETING_VERSION). deliver creates/edits the ASC version to match.
+#
+# A Deliverfile is eval'd with an unpredictable working dir and __FILE__/__dir__ point at
+# fastlane's internals — so it cannot resolve the Info.plist path itself. The Fastfile
+# (a real file) sets MEDIT_INFO_PLIST to the absolute path; use it. Guard against a bad
+# read: PlistBuddy prints an error to stdout on a missing file, and that text would
+# otherwise become the version string (observed: a 64+ byte "File Doesn't Exist…" → Apple
+# rejects the versionString).
+_plist = ENV["MEDIT_INFO_PLIST"] || File.expand_path("../App/Info.plist", Dir.pwd)
+_ver = `/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "#{_plist}"`.strip
+raise "Deliverfile: could not read a valid version from #{_plist} (got #{_ver.inspect})" \
+  unless _ver =~ /\A\d+\.\d+(\.\d+)?\z/
+app_version(_ver)

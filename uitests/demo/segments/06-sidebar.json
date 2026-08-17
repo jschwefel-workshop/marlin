@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 06 — sidebar file browser: reveal, expand a folder, open a file",
+  "comment": "Feature cluster 6 (files/sidebar). The launch opens /tmp/marlin-ap-folder as a sidebar root (--open-folder), which makes the sidebar VISIBLE at launch with the root row already present (verified via `autopilot find`). So do NOT toggle Show Sidebar on first (that would hide it). Instead show a reveal by hiding then re-showing it, then expand the collapsed root (doubleClick sidebarRow:marlin-ap-folder), then open a file (doubleClick sidebarRow:s-alpha.txt — child rows appear only after the root is expanded). ids/flow proven by uitests/sidebar-open-file.json. Works on the INSTALLED build because that Developer-ID build is NOT sandboxed (verified: zero embedded entitlements), so the tree enumerates.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "sb-wait-outline",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarOutline"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "sb-pause-shown",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "sb-wait-root",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarRow:marlin-ap-folder"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "sb-select-root",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarRow:marlin-ap-folder"
+      }
+    },
+    {
+      "id": "sb-pause-selected",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "sb-expand-root",
+      "action": "doubleClick",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarRow:marlin-ap-folder"
+      }
+    },
+    {
+      "id": "sb-pause-expanded",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "sb-wait-file",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarRow:s-alpha.txt"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "sb-open-file",
+      "action": "doubleClick",
+      "level": "happyPath",
+      "target": {
+        "identifier": "sidebarRow:s-alpha.txt"
+      }
+    },
+    {
+      "id": "sb-pause-opened",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 5
+      }
+    },
+    {
+      "id": "sb-hide-sidebar",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Sidebar"
+        ]
+      }
+    },
+    {
+      "id": "sb-pause-hidden",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "sb-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Publication settings for this repository.
+#
+# Read by .forgejo/workflows/publish.yml at run time. Every setting defaults to
+# false: a repository that says nothing publishes only by manual dispatch.
+
+publish:
+  # Do release tags reach GitHub — and does pushing one TRIGGER a publication?
+  #
+  # A release tag is v<major>.<minor>.<patch>, optionally with a prerelease
+  # suffix (v1.2.0, v2.0.0-rc.1). Every other tag is an ordinary tag and
+  # triggers nothing, so tagging for other reasons keeps working.
+  #
+  # A tag-triggered run publishes THE TAGGED COMMIT, not the branch tip.
+  tags: false
+
+  # Does a release tag additionally create a GitHub *Release* object?
+  #
+  # A release object is not a tag — GitHub does not promote one into the other.
+  # Requires tags: true; asking for releases while tags are off is refused
+  # rather than silently resolved.
+  releases: false
+
+  # Does a push to the default branch publish?
+  #
+  # Off by default, and deliberately so: this is the setting that most resembles
+  # publishing as a side effect of ordinary work. Turn it on only where every
+  # commit that lands is meant to be public.
+  auto: false

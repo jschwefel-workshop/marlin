@@ -1,0 +1,311 @@
+# Publish to GitHub.
+#
+# THREE TRIGGERS, each a deliberate act, each defaulting to off:
+#
+#   1. Manual dispatch          — always available.
+#   2. A release tag            — armed by `tags: true` in .forgejo/publish.yml.
+#   3. A push to the default    — armed by `auto: true` in .forgejo/publish.yml.
+#      branch
+#
+# A trigger is not an event: nothing publishes as a side effect of ordinary
+# work. A commit landing on the default branch publishes only where this
+# repository has been set to do exactly that.
+#
+# WHAT IS PUBLISHED depends on what triggered it. A tag-triggered run publishes
+# THE TAGGED COMMIT — the tag names the coupled set (manifest, changelog, docs,
+# downstream artifacts) that was true at that commit. Publishing the default
+# branch instead would ship a tree whose manifest disagrees with the tag that
+# caused the publication.
+#
+# VISIBILITY IS NOT DECIDED HERE. The forge repository's own visibility is the
+# answer, read at run time. There is no stored setting to keep in sync.
+#
+# "Publishing" means REACHING GitHub, not going public. A private repository
+# publishing to a private GitHub repository is an ordinary outcome.
+#
+# Rules: Project-Lifecycle Doctrine §4.4, §4.4.1, §4.4.1a, §4.4.2.
+
+name: publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: docker
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether this trigger is armed
+        run: |
+          cfg=.forgejo/publish.yml
+          flag() { [ -f "$cfg" ] && grep -Eq "^[[:space:]]*$1:[[:space:]]*true([[:space:]]|#|\$)" "$cfg"; }
+          ref="${GITHUB_REF:-}"
+
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch)
+              echo "trigger: manual dispatch"
+              echo "PUBLISH_REF=HEAD" >> "$GITHUB_ENV"
+              ;;
+            push)
+              case "$ref" in
+                refs/tags/*)
+                  tag="${ref#refs/tags/}"
+                  # A release tag is strict SemVer with a v prefix, optionally
+                  # with a prerelease suffix. Everything else is an ordinary tag
+                  # and triggers nothing — that exclusion is the point.
+                  if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+                    echo "tag '$tag' is not a release tag — nothing to do."
+                    echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+                  fi
+                  if ! flag tags; then
+                    echo "release tag '$tag', but tags are not enabled — nothing to do."
+                    echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+                  fi
+                  echo "trigger: release tag $tag"
+                  echo "PUBLISH_REF=$ref"  >> "$GITHUB_ENV"
+                  echo "RELEASE_TAG=$tag"  >> "$GITHUB_ENV"
+                  ;;
+                *)
+                  if ! flag auto; then
+                    echo "push to the default branch, but auto-publish is not enabled — nothing to do."
+                    echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+                  fi
+                  echo "trigger: push to the default branch (auto)"
+                  echo "PUBLISH_REF=HEAD" >> "$GITHUB_ENV"
+                  ;;
+              esac
+              ;;
+            *)
+              echo "unhandled event '$GITHUB_EVENT_NAME' — nothing to do."
+              echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+              ;;
+          esac
+
+          # Asking for release objects while tags are off is a contradiction.
+          if flag releases && ! flag tags; then
+            echo "::error::releases: true requires tags: true — refusing to resolve it silently."
+            exit 1
+          fi
+          # An explicit `if`, not `a && b || true`: with releases unset `flag`
+          # returns non-zero, and because this is the LAST command of the step
+          # its status becomes the step's — failing the whole job silently.
+          if flag releases; then
+            echo "MAKE_RELEASE=1" >> "$GITHUB_ENV"
+          fi
+          exit 0
+
+      - name: Read this repository's visibility from the forge
+        if: env.SKIP != '1'
+        env:
+          FORGE_API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          # The forge issues this to every job automatically, scoped to this
+          # repository and alive only for the run. No secret is configured, and
+          # none should be: a credential that reads a repository's own metadata
+          # is one the platform already provides.
+          FORGE_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          # The forge is the authority for visibility. If it cannot be read, stop:
+          # guessing would mean guessing whether to expose the repository publicly.
+          # Anonymous cannot work here: every repository is private, and to an
+          # unauthenticated caller a private repository and a missing one are
+          # both 404.
+          vis="$(curl -fsS ${FORGE_TOKEN:+-H "Authorization: token $FORGE_TOKEN"} \
+                   "$FORGE_API/repos/$REPO" 2>/dev/null \
+                 | tr -d ' \n' | grep -o '"private":[a-z]*' | head -1 | cut -d: -f2)"
+          case "$vis" in
+            true)  echo "PRIVATE=true"  >> "$GITHUB_ENV"; echo "forge says: private" ;;
+            false) echo "PRIVATE=false" >> "$GITHUB_ENV"; echo "forge says: public"  ;;
+            *)     echo "::error::could not read visibility from the forge — refusing to guess."
+                   exit 1 ;;
+          esac
+          exit 0
+
+      - name: Refuse to publish an unsettled licence — public only
+        if: env.SKIP != '1'
+        run: |
+          if [ "$PRIVATE" = "false" ] && [ -f LICENSE.CHOOSE-ME ]; then
+            echo "::error::LICENSE.CHOOSE-ME is still present and this repository is PUBLIC."
+            echo "The licence tier is set before publication, never retrofitted:"
+            echo "publishing bakes an unmade decision into an artifact others clone."
+            exit 1
+          fi
+          if [ -f LICENSE.CHOOSE-ME ]; then
+            echo "note: licence unsettled, but this repository is private — not gating."
+          fi
+          exit 0
+
+      - name: Refuse unsubstituted template tokens
+        if: env.SKIP != '1'
+        # A template placeholder is bare double-braces; a CI expression is
+        # dollar-prefixed and must not match, or this guard fires on itself.
+        run: |
+          if grep -rInE '(^|[^$])\{\{[A-Z_]+\}\}' --exclude-dir=.git . >&2; then
+            echo "::error::Unsubstituted template tokens remain (see above)."
+            exit 1
+          fi
+          # Explicit: a bare `if` whose condition is false leaves the step's exit
+          # status at grep's 1, so a CLEAN repository failed this check.
+          echo "no unsubstituted tokens"
+          exit 0
+
+      - name: Mint a short-lived GitHub token
+        if: env.SKIP != '1'
+        env:
+          APP_CLIENT_ID: ${{ secrets.GH_APP_CLIENT_ID }}
+          APP_ID: ${{ secrets.GH_APP_ID }}
+          APP_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          TARGET: ${{ github.repository }}
+        run: |
+          # The stored secret is the App's PRIVATE KEY, which cannot push
+          # anything. It mints a token scoped to ONE owner that expires in ONE
+          # HOUR, so a token that reaches a log is harmless by the time anyone
+          # reads it. A classic PAT there would be permanent write access to
+          # every repository the account can see.
+          issuer="${APP_CLIENT_ID:-${APP_ID:-}}"
+          if [ -z "$issuer" ] || [ -z "$APP_KEY" ]; then
+            echo "::error::GH_APP_CLIENT_ID (or GH_APP_ID) and GH_APP_PRIVATE_KEY are not configured."
+            echo "See local-resources/github-app-publish.md"
+            exit 1
+          fi
+
+          # A JSON field reader as a FILE, not an inline -e script: nesting quotes
+          # inside YAML inside a command substitution produced a script that was
+          # silently mangled (2026-08-04). GitHub's responses put a space after
+          # the colon, which a grep pattern for '"id":[0-9]*' does not match.
+          cat > /tmp/field.js <<'JSEOF'
+          let d = "";
+          process.stdin.on("data", c => d += c).on("end", () => {
+            let v = "";
+            try { v = JSON.parse(d)[process.argv[2]] ?? ""; } catch {}
+            process.stdout.write(String(v));
+          });
+          JSEOF
+
+          umask 077
+          printf '%s\n' "$APP_KEY" > /tmp/app.pem
+          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          now=$(date +%s)
+          hdr=$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64)
+          # iat backdated 60s for clock skew; exp is the 10-minute maximum.
+          pl=$(printf '%s' "{\"iat\":$((now-60)),\"exp\":$((now+540)),\"iss\":\"$issuer\"}" | b64)
+          printf '%s' "$hdr.$pl" > /tmp/jwt.in
+          openssl dgst -sha256 -sign /tmp/app.pem /tmp/jwt.in > /tmp/jwt.sig
+          jwt="$hdr.$pl.$(b64 < /tmp/jwt.sig)"
+          rm -f /tmp/app.pem /tmp/jwt.in /tmp/jwt.sig
+
+          owner="${TARGET%%/*}"
+          gh_get() {
+            curl -sS -H "Authorization: Bearer $jwt" \
+                 -H "Accept: application/vnd.github+json" "$1" 2>/dev/null || true
+          }
+
+          inst="$(gh_get "https://api.github.com/orgs/$owner/installation" | node /tmp/field.js id)"
+          if [ -z "$inst" ]; then
+            inst="$(gh_get "https://api.github.com/users/$owner/installation" | node /tmp/field.js id)"
+          fi
+          if [ -z "$inst" ]; then
+            echo "::error::the publish App is not installed on '$owner'."
+            echo "Install it (one click): https://github.com/apps/anvil-forge-publish/installations/new"
+            exit 1
+          fi
+
+          resp="$(curl -sS -X POST -H "Authorization: Bearer $jwt" \
+                    -H "Accept: application/vnd.github+json" \
+                    "https://api.github.com/app/installations/$inst/access_tokens" 2>&1 || true)"
+          tok="$(printf '%s' "$resp" | node /tmp/field.js token)"
+          rm -f /tmp/field.js
+          if [ -z "$tok" ]; then
+            # Print ONLY the message field. A success response carries a live
+            # credential, and echoing the raw body put one in this log once.
+            echo "::error::could not mint an installation token for '$owner'."
+            echo "reason: $(printf '%s' "$resp" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{let m="unparseable";try{m=JSON.parse(d).message||m}catch{};console.log(m)})' 2>/dev/null || echo unreadable)"
+            exit 1
+          fi
+
+          echo "::add-mask::$tok"
+          echo "GH_TOKEN=$tok" >> "$GITHUB_ENV"
+          echo "minted an installation token for $owner (expires in 1 hour)"
+          exit 0
+
+      - name: Publish
+        if: env.SKIP != '1'
+        env:
+          TARGET: ${{ github.repository }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::no installation token"; exit 1; }
+
+          # Create the GitHub repository if it does not exist, at the forge's
+          # visibility. If it already exists, align its visibility to the forge —
+          # the forge is the authority, so a drift is corrected, not tolerated.
+          owner="${TARGET%%/*}"; name="${TARGET##*/}"
+          api() { curl -fsS -X "$1" -H "Authorization: Bearer $GH_TOKEN" \
+                       -H "Accept: application/vnd.github+json" "$2" ${3:+-d "$3"}; }
+
+          if api GET "https://api.github.com/repos/$TARGET" >/dev/null 2>&1; then
+            api PATCH "https://api.github.com/repos/$TARGET" \
+                "{\"private\":$PRIVATE}" >/dev/null \
+              && echo "aligned GitHub visibility to the forge (private=$PRIVATE)"
+          else
+            api POST "https://api.github.com/orgs/$owner/repos" \
+                "{\"name\":\"$name\",\"private\":$PRIVATE}" >/dev/null 2>&1 \
+              || api POST "https://api.github.com/user/repos" \
+                   "{\"name\":\"$name\",\"private\":$PRIVATE}" >/dev/null
+            echo "created github.com/$TARGET (private=$PRIVATE)"
+          fi
+
+          # The credential is handed to git through a helper so it never appears
+          # in a URL, an argument list, a remote, or the log.
+          git config --local credential.helper '!f() { echo "username=x"; echo "password=$GH_TOKEN"; }; f'
+
+          # PUBLISH_REF is HEAD for a dispatch or an auto-publish, and the tag
+          # ref for a release tag — the tagged commit, never the branch tip.
+          git push "https://github.com/${TARGET}.git" "${PUBLISH_REF}:refs/heads/main"
+          echo "published ${PUBLISH_REF} → main"
+
+          if [ -n "${RELEASE_TAG:-}" ]; then
+            git push "https://github.com/${TARGET}.git" "refs/tags/${RELEASE_TAG}"
+            echo "published tag ${RELEASE_TAG}"
+          fi
+          # Without this the step's status is the `if` condition's: on a dispatch
+          # RELEASE_TAG is empty, so the job would report FAILURE after having
+          # published successfully.
+          exit 0
+
+      - name: Create the release object
+        if: env.SKIP != '1' && env.MAKE_RELEASE == '1' && env.RELEASE_TAG != ''
+        env:
+          TARGET: ${{ github.repository }}
+        run: |
+          # A release object is not a tag; the remote does not promote one into
+          # the other. Prerelease is inferred from the version string itself.
+          pre=false
+          case "$RELEASE_TAG" in *-*) pre=true ;; esac
+
+          # Built with node rather than jq: jq is NOT present in the runner image
+          # (verified 2026-08-04), and node is. Reading the annotation through an
+          # argument avoids any quoting or escaping question.
+          git tag -l --format='%(contents)' "$RELEASE_TAG" > /tmp/notes.txt 2>/dev/null || : > /tmp/notes.txt
+          node -e '
+            const fs = require("fs");
+            process.stdout.write(JSON.stringify({
+              tag_name:   process.argv[1],
+              name:       process.argv[1],
+              body:       fs.readFileSync("/tmp/notes.txt", "utf8"),
+              prerelease: process.argv[2] === "true",
+            }));
+          ' "$RELEASE_TAG" "$pre" > /tmp/release.json
+
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" \
+               -H "Accept: application/vnd.github+json" \
+               --data-binary @/tmp/release.json \
+               "https://api.github.com/repos/$TARGET/releases" >/dev/null \
+            && echo "created release $RELEASE_TAG (prerelease=$pre)"
+          rm -f /tmp/notes.txt /tmp/release.json

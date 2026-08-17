@@ -1,0 +1,124 @@
+#!/bin/sh
+# pre-push — refuse to publish to GitHub from a local repository.
+#
+# Work reaches GitHub through the forge, never from a working copy:
+#
+#     local  ->  forge  ->  GitHub
+#              (you)      (publish workflow)
+#
+# This gate makes that structural rather than a thing to remember. It blocks by
+# REMOTE URL, so it holds however the remote is named — and it holds for a URL
+# typed directly on the command line, which is why removing the remote is not a
+# substitute for this hook.
+#
+# THE TEST: refuse a push to GitHub when this repository exists on the forge
+# outside the third-party namespace. A repository on the forge is in the publish
+# flow, so its route to GitHub is the flow, not a push. A repository NOT on the
+# forge is either third-party (upstream forks are pushed to normally) or not yet
+# onboarded, and in neither case should this gate stand in the way.
+#
+# Existence is proven with `git ls-remote` over the forge remote, deliberately:
+# it authenticates with the SSH key already in use, so it answers correctly for
+# PRIVATE repositories. An anonymous API query cannot — a private repository and
+# a missing one are both 404, and the gate would either leak or misfire.
+#
+# FAILS CLOSED. If the forge cannot be reached, the push is refused rather than
+# allowed: the forge being unreachable is exactly when pushing straight to
+# GitHub is most tempting, which is the case this gate exists for.
+#
+# Install:  git config core.hooksPath .githooks
+#
+# NOTE: `--no-verify` bypasses this hook — git disables the hook before it runs,
+# so no code here can close that hole. It is closed by rule instead; the flag is
+# not available. See repository-doctrine.
+
+set -eu
+
+REMOTE_URL="${2:-}"
+[ -n "$REMOTE_URL" ] || exit 0
+
+# Not aimed at GitHub — nothing to say.
+case "$REMOTE_URL" in
+    *github.com*|*github-*) ;;
+    *) exit 0 ;;
+esac
+
+THIRD_PARTY_NS="${FORGE_THIRD_PARTY_NS:-sporks}"
+FORGE_HOST_MATCH="${FORGE_HOST_MATCH:-git.schwefel.net}"
+
+# Find the forge by its HOST, not by a remote NAME. Keying on a name broke the
+# moment the forge remote was renamed to `origin` during migration: the lookup
+# found nothing, every repo read as "not in the flow", and the gate silently
+# allowed GitHub pushes in all 32 repos. A URL is what the repo IS; a remote
+# name is what someone called it.
+forge_url="$(git remote -v 2>/dev/null \
+             | awk -v h="$FORGE_HOST_MATCH" '$0 ~ h && /\(push\)/ {print $2; exit}' || true)"
+
+# No forge remote: not onboarded, or third-party. Not this gate's business.
+[ -n "$forge_url" ] || exit 0
+
+# OWNER/REPO from either SSH (git@host:Owner/Repo.git) or HTTPS form.
+slug="$(printf '%s' "$forge_url" | sed -e 's#^.*[:/]\([^/]*/[^/]*\)$#\1#' -e 's#\.git$##')"
+owner="${slug%%/*}"
+
+# Third-party namespace is exempt — pushing to an upstream fork must keep working.
+[ "$owner" = "$THIRD_PARTY_NS" ] || :
+if [ "$owner" = "$THIRD_PARTY_NS" ]; then
+    exit 0
+fi
+
+# Ask the forge whether it has this repository. Three outcomes, and they are not
+# collapsed: present (refuse), absent (allow), unreachable (refuse — fail closed).
+if git ls-remote --exit-code "$forge_url" HEAD >/dev/null 2>&1; then
+    forge_status=present
+else
+    rc=$?
+    # git ls-remote: 2 == reached the remote, no such ref/repo. Anything else
+    # (128 transport failure, 255, timeouts) is "could not reach or resolve".
+    if [ "$rc" = "2" ]; then
+        forge_status=absent
+    else
+        # Distinguish "forge is down" from "repo is gone" — both surface as 128.
+        # A reachable host with a missing repo must ALLOW; an unreachable host
+        # must REFUSE. Probe the host itself.
+        forge_host="$(printf '%s' "$forge_url" | sed -e 's#^[a-z+]*://##' -e 's#^[^@]*@##' -e 's#[:/].*$##')"
+        if ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new \
+               -T "git@${forge_host}" >/dev/null 2>&1 || [ $? -ne 255 ]; then
+            forge_status=absent
+        else
+            forge_status=unreachable
+        fi
+    fi
+fi
+
+case "$forge_status" in
+    absent)
+        exit 0
+        ;;
+    unreachable)
+        cat >&2 <<EOF
+
+  ✖ PUSH REFUSED — cannot reach the forge to verify.
+
+    Forge:  $forge_url
+
+    This gate fails closed: an unverifiable push to GitHub is refused, not
+    allowed. Bring the forge back, then publish through it.
+
+EOF
+        exit 1
+        ;;
+esac
+
+cat >&2 <<EOF
+
+  ✖ PUSH REFUSED — this repository publishes through the forge.
+
+    $slug is on the forge, so GitHub is reached by publishing, not by pushing
+    from a working copy.
+
+    To publish: dispatch the publish workflow on the forge. It pushes main, and
+    tags only if .forgejo/publish.yml enables them.
+
+EOF
+exit 1

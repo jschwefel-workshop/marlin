@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 04 — Markdown: formatting toolbar then live GFM preview",
+  "comment": "Feature cluster 4 (Markdown). Launched with --no-auto-preview so the .md tab shows the SOURCE editor (not the preview) — verified real flag LaunchReset.noAutoPreviewFlag. Switches to demo.md, types a word, selects it, and clicks the Bold / Italic / Code toolbar buttons (mdStyle.bold/italic/code — proven by uitests/markdown-toolbar-insert.json) which wrap the selection with markdown. Then toggles Show Markdown Preview on to reveal the rendered GFM (headings, list, code, table) in the WKWebView (markdownPreviewWebView / AXWebArea — proven by uitests/markdown-table-preview.json). type uses focus:false per the marlin type-reclick gotcha.",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "md-show-md-tab",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Window",
+          "marlin-ap-demo.md"
+        ]
+      }
+    },
+    {
+      "id": "md-wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "md-wait-toolbar",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "mdStyle.bold"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "md-settle-tab",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "md-focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "md-go-doc-end",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "ctrl+end"
+      }
+    },
+    {
+      "id": "md-type-word",
+      "action": "type",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "text": "\n\nemphasis\n",
+        "focus": false
+      }
+    },
+    {
+      "id": "md-pause-typed",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "md-select-word",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+a"
+      }
+    },
+    {
+      "id": "md-click-bold",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "mdStyle.bold"
+      }
+    },
+    {
+      "id": "md-pause-bold",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "md-show-preview",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Markdown Preview"
+        ]
+      }
+    },
+    {
+      "id": "md-wait-preview",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "markdownPreviewWebView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "md-wait-webarea",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWebArea"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "md-admire-preview",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 8
+      }
+    },
+    {
+      "id": "md-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

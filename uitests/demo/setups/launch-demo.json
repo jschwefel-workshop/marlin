@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo — launch marlin and open the demo files",
+  "comment": "SHARED SETUP for the App Store demo. Included first by every segment and by the master plan. Opens the installed /Applications/marlin.app (sandboxed; reads the /tmp-staged fixtures — run uitests/stage-fixtures.sh first). Apple Guideline 2.1 requires the recording to BEGIN WITH LAUNCHING THE APP, so this fragment IS the launch: AutoPilot spawns the app and this waits for the first window to appear. Do NOT set target.attach — the launch must be freshly visible. launchFiles order puts demo.swift frontmost so the opening frame is the code editor (syntax highlighting), not a preview. The three tabs (demo.swift, demo.md, demo-cols.txt) are then reachable via the Window menu.",
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 12000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "show-swift-first",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Window",
+          "marlin-ap-demo.swift"
+        ]
+      }
+    },
+    {
+      "id": "wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "settle-launch",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    }
+  ]
+}

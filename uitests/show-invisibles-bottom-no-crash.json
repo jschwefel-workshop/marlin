@@ -1,0 +1,238 @@
+{
+  "schemaVersion": "1.1",
+  "name": "show-invisibles: drawing markers near a bottom-of-doc layout hole must not crash",
+  "comment": "Regression for the 2.9.3 Show-Invisibles crash. Root cause: InvisiblesLayoutManager.drawGlyphs positioned each space/tab marker with boundingRect(forGlyphRange:in:), which forces layout; when an unfilled layout hole existed at the document bottom, that fill ran during the window display cycle and threw → hard crash. The fix positions markers from already-laid-out geometry (location(forGlyphAt:) + lineFragmentRect(...withoutAdditionalLayout:true)). This plan drives the exact gesture: open a long doc, turn Show Invisibles ON, jump to the very bottom (forcing a fresh draw of the end region), add trailing lines and jump to the bottom again — all with markers being drawn. If the fix regresses, marlin crashes here and AP reports the process gone; if it holds, the window is still present at the end. Uses the ISOLATED aptest bundle so it never touches the user's real marlin. Requires staged fixtures + the isolated aptest build.",
+  "target": {
+    "path": "/tmp/marlin-aptest.app",
+    "launchArgs": [
+      "--reset-state"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-long.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 150
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "settle-open",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "invisibles-on",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Invisibles"
+        ]
+      }
+    },
+    {
+      "id": "settle-invisibles",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "shot-top-invisibles",
+      "action": "screenshot",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "padding": 0
+      }
+    },
+    {
+      "id": "jump-doc-end",
+      "action": "keyPress",
+      "level": "happyPath",
+      "args": {
+        "keys": "cmd+down"
+      },
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "settle-bottom",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "window-alive-1",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "shot-bottom-1",
+      "action": "screenshot",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "padding": 0
+      }
+    },
+    {
+      "id": "add-trailing-lines",
+      "action": "type",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "text": "\n\ntrailing line with   spaces\tand a tab\n\n\n"
+      }
+    },
+    {
+      "id": "settle-typed",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "jump-doc-end-2",
+      "action": "keyPress",
+      "level": "happyPath",
+      "args": {
+        "keys": "cmd+down"
+      },
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "settle-bottom-2",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 1
+      }
+    },
+    {
+      "id": "window-alive-2",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "editor-alive",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "shot-bottom-2",
+      "action": "screenshot",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "padding": 0
+      }
+    },
+    {
+      "id": "scroll-storm",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "args": {
+        "keys": "cmd+up"
+      },
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "scroll-storm-2",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "args": {
+        "keys": "cmd+down"
+      },
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "window-alive-3",
+      "action": "waitFor",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "quit",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

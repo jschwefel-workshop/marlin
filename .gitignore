@@ -1,0 +1,72 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
+# Xcode — user-specific
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Xcode — build
+build/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# Swift Package Manager
+.swiftpm/
+.build/
+.build-xcode/
+Packages/
+# Package.resolved is intentionally committed (this is an app, not a library)
+# so the exact resolved Highlightr version is reproducible.
+
+# Obj-C / Swift
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Misc
+*.swp
+*~.nib
+
+# AutoPilot GUI-test run output (screenshots, AX dumps, report.json) — regenerable
+# by re-running the plans; never committed.
+/artifacts/
+
+# Local Claude Code session state (handoffs, settings) — machine-local, not shared.
+.claude/
+
+# Icon generator artifacts (regenerable via Tools/IconGen/iconmaker.swift)
+/Tools/IconGen/iconmaker
+/Tools/IconGen/iconset_out/
+/Tools/IconGen/previews/
+
+# NEVER reintroduce this directory. Design docs live in docs/specs/ and
+# docs/plans/. Any 'superpowers' path is ignored so it can never be committed.
+**/superpowers/
+superpowers/
+
+# App Store Connect API key — NEVER commit (Publishing §3 / Secrets doctrine)
+*.p8
+AuthKey_*.p8
+# fastlane env files — hold ASC_* key ids; keep untracked
+.env
+fastlane/.env
+fastlane/.env.*
+# fastlane run artifacts (generated, not source)
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/screenshots.html
+fastlane/test_output

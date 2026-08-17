@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.1",
+  "name": "demo 05 — view: Wrap Lines, overwrite mode pill",
+  "comment": "Feature cluster 5 (view). On the demo.swift code tab: toggle Wrap Lines (status title flips Wrap: Off/On — proven by uitests/word-wrap-toggle.json); toggle overwrite mode with Insert so the INS/OVR pill (modeLabel) flips (proven by uitests/overwrite-mode.json), then back. Go-to-Line intentionally omitted from the demo (works for users but not reliably UI-automatable).",
+  "include": [
+    "../setups/launch-demo.json"
+  ],
+  "target": {
+    "path": "/Applications/marlin.app",
+    "launchArgs": [
+      "--no-auto-preview",
+      "--open-folder",
+      "/tmp/marlin-ap-folder"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-demo.swift",
+      "/tmp/marlin-ap-demo.md",
+      "/tmp/marlin-ap-demo-cols.txt"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "nv-show-swift-tab",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "Window",
+          "marlin-ap-demo.swift"
+        ]
+      }
+    },
+    {
+      "id": "nv-wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "nv-focus-editor",
+      "action": "click",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      }
+    },
+    {
+      "id": "nv-wrap-on",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Wrap Lines"
+        ]
+      }
+    },
+    {
+      "id": "nv-pause-wrap-on",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "nv-wrap-off",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Wrap Lines"
+        ]
+      }
+    },
+    {
+      "id": "nv-pause-wrap-off",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "nv-overwrite-on",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "insert"
+      }
+    },
+    {
+      "id": "nv-pause-ovr",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 4
+      }
+    },
+    {
+      "id": "nv-overwrite-off",
+      "action": "keyPress",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "insert"
+      }
+    },
+    {
+      "id": "nv-pause-ins",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 3
+      }
+    },
+    {
+      "id": "nv-terminate",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.1",
+  "name": "launch marlin clean",
+  "target": {
+    "bundleId": "io.github.jschwefel-workshop.marlin",
+    "launchArgs": [
+      "--reset-state"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 6000,
+    "retryIntervalMs": 100
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      },
+      "level": "happyPath"
+    }
+  ]
+}

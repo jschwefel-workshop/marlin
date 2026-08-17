@@ -1,0 +1,6 @@
+# fastlane app identity — see https://docs.fastlane.tools/actions/deliver/
+app_identifier("io.github.jschwefel-workshop.marlin")
+apple_id("jason.schwefel78@gmail.com")   # the Account Holder Apple ID (Individual)
+team_id("P46UWRKPX9")                    # Developer Team ID (not a secret; Publishing §1)
+# App Store Connect API key is provided at runtime via ASC_KEY_ID / ASC_ISSUER_ID /
+# ASC_KEY_PATH env (see Deliverfile) — never hardcoded, never committed.
