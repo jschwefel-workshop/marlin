@@ -3,7 +3,7 @@
   "name": "find: regex metacharacters are literal when regex is off; malformed regex when on",
   "comment": "Opens regex-metachars.txt (contains literal . * [ ] ( ) ^ $). Regex is OFF by default. happyPath: cmd+f, type a literal dot, assert the find bar shows a status (findStatusLabel exists) — a literal '.' must match only real dots, not every character. integrationSuite: search a literal '[x]' substring present in the file. tryToBreakIt: turn the Regex toggle ON (findRegexToggle) and type a MALFORMED pattern '[' — marlin must not crash and the status label must still be present (graceful). Documented primitives only: menu/keyPress to open the bar, type with focus:false into the already-focused findField, press on the regex toggle, assert on findStatusLabel. Requires the Debug build; stage fixtures first.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-regex-metachars.txt"]
   },

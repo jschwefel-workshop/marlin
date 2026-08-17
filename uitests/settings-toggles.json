@@ -3,7 +3,7 @@
   "name": "settings: every checkbox toggles and every popup selects each value",
   "comment": "Exercises every Settings CHECKBOX exhaustively. happyPath: open Settings (cmd+,), read a control's default, toggle it, assert the value flipped. integrationSuite: toggle every remaining checkbox and assert each flip. Each control is targeted by its stable settings.* identifier. Checkbox AXValue is '1'/'0'. The three Settings POPUPS are covered by dedicated one-popup-per-run plans (settings-popup-*.json) because AutoPilot cannot reliably open a second NSPopUpButton in the same session \u2014 see docs/autopilot-feedback.md. Requires the Debug build. No fixture; toggling only flips prefs (no unsaved document) so no pre-quit cleanup is needed.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ]

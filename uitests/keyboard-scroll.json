@@ -3,7 +3,7 @@
   "name": "editor caret scroll: End to bottom, Home to top, Page Down/Up",
   "comment": "Regression for the 2.6.x editor scroll-to-caret bug. Drives the caret to the document end with cmd+down, captures the bottom-of-file view, then returns to the top with cmd+up. integrationSuite adds page-down/page-up. tryToBreakIt ensures Home after End does not leave caret in a broken state. Requires staged /tmp/marlin-ap-long.txt fixture.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchFiles": ["/tmp/marlin-ap-long.txt"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 150 },

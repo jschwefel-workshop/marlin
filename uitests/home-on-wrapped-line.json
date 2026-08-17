@@ -3,7 +3,7 @@
   "name": "home-on-wrapped-line: Home lands the caret at the visual line start (screenshot for the eye)",
   "comment": "Drives the Home-on-a-wrapped-line fix for visual confirmation. NOTE: this is a RENDERING bug — the caret's LOGICAL line/column is correct in both the buggy and fixed cases (only the drawn affinity differs), so the status-bar Ln/Col cannot distinguish it and AP cannot machine-assert it. The behavior is already hard-gated by WrappedLineHomeTests (proven fail-without-fix on the drawn caret-y). This plan exists only to produce a screenshot a human can eyeball: with Wrap Lines ON and a single long wrapped line, click into the 2nd visual row and press Home — the caret should sit at the START of that visual row, not at the end of the row above. Uses the ISOLATED aptest bundle + a generated long-line fixture (/tmp/marlin-ap-wrapline.txt).",
   "target": {
-    "path": "/tmp/marlin-aptest.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ],
@@ -73,7 +73,7 @@
         "identifier": "wrapButton"
       },
       "assert": {
-        "property": "value",
+        "property": "title",
         "op": "contains",
         "expected": "Wrap: On"
       }

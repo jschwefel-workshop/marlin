@@ -3,7 +3,7 @@
   "name": "settings persistence (2/2): relaunch and verify changes survived",
   "comment": "Part 2 of the two-plan persistence check. Launches WITHOUT --reset-state so persisted UserDefaults are loaded, opens Settings, and asserts the four checkboxes changed by settings-persistence-set.json survived the close/relaunch: showLineNumbers=0, showInvisibles=1, rainbowBrackets=0, smartQuotes=1. Run settings-persistence-set.json FIRST. This proves Settings changes survive close/start (user requirement). Documented primitives only. Requires the Debug build. If run standalone (defaults present), it will fail — that is expected; it is the second half of a pair.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app"
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app"
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 150 },
   "steps": [

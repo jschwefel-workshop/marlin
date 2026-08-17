@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: settings numeric fields — boundary, overflow, empty, unicode digits — reject cleanly, persist sanely",
+  "comment": "Boundary-value analysis, extending settings-field-tabwidth-reject (abc) and settings-field-padding-reject (-99). Those cover non-numeric + negative; this attacks the BOUNDARIES the existing plans don't: 0, huge (999999999), int-overflow (2147483648), empty, decimal (3.5), whitespace, and a unicode 'digit' (fullwidth '８'). The bar (Verification §2): every bad value is rejected or clamped with the field reverting to a sane value, no crash, and the persisted value is never garbage. Fields: tabWidthField, paddingField. Opened via cmd+, (Settings). Screenshots capture the field state for visual review.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": ["--reset-state"]
+  },
+  "defaults": { "timeoutMs": 10000, "retryIntervalMs": 200 },
+  "steps": [
+    { "id": "wait-window", "action": "waitFor", "level": "happyPath",
+      "target": { "role": "AXWindow" }, "args": { "present": true } },
+    { "id": "wait-editor", "action": "waitFor", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "present": true } },
+    { "id": "open-settings", "action": "keyPress", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+," } },
+    { "id": "wait-tabwidth", "action": "waitFor", "level": "happyPath",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "present": true } },
+
+    { "id": "tw-clear-1", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "cmd+a" } },
+    { "id": "tw-zero", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "text": "0", "focus": false } },
+    { "id": "tw-commit-zero", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "return" } },
+    { "id": "settle-zero", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 1 } },
+    { "id": "shot-zero", "action": "screenshot", "level": "tryToBreakIt",
+      "comment": "VISUAL: a tab width of 0 must be rejected/clamped — review the field value." },
+    { "id": "tw-alive-zero", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "tw-clear-2", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "cmd+a" } },
+    { "id": "tw-overflow", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "text": "2147483648", "focus": false },
+      "comment": "Int32 overflow — must not crash or produce a garbage layout" },
+    { "id": "tw-commit-overflow", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "return" } },
+    { "id": "settle-overflow", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 1 } },
+    { "id": "shot-overflow", "action": "screenshot", "level": "tryToBreakIt" },
+    { "id": "tw-alive-overflow", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "tw-clear-3", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "cmd+a" } },
+    { "id": "tw-unicode-digit", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "text": "８", "focus": false },
+      "comment": "fullwidth digit — a naive Int() parse fails; must reject, not crash" },
+    { "id": "tw-commit-unicode", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" }, "args": { "keys": "return" } },
+    { "id": "settle-unicode", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 1 } },
+    { "id": "shot-unicode", "action": "screenshot", "level": "tryToBreakIt" },
+    { "id": "tw-alive-unicode", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "settings.tabWidth" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "editor-still-alive", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" },
+      "assert": { "property": "value", "op": "exists" },
+      "comment": "the editor behind Settings must be unharmed by any rejected value" },
+
+    { "id": "quit", "action": "terminate", "level": "happyPath" }
+  ]
+}

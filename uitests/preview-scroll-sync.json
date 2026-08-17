@@ -3,7 +3,7 @@
   "name": "scroll position is preserved across the editor<->preview toggle",
   "comment": "Toggling between the rendered preview and the plain-text editor must land you at the SAME relative position, not jump to the top. Sync = the outgoing view's scroll fraction is applied to the incoming one (proportional; the two views are never on screen together). AutoPilot's AX layer cannot read a WKWebView's rendered scroll offset, so the app is launched with --expose-scroll-fraction, which surfaces the editor's and preview's fraction (0.000-1.000) as AX-readable labels editorScrollFractionLabel / previewScrollFractionLabel. This plan: open a long .md (auto-preview ON), scroll the preview to the bottom, read its fraction, toggle to the editor, assert the editor fraction matches, toggle back, assert the preview fraction matches. NEGATIVE CONTROL: at the very start (never scrolled) the preview fraction must be ~0 — so a later 'matches' assertion can't be a false pass from everything sitting at the top. Requires staged /tmp/marlin-ap-long.md and the Debug build launched with --expose-scroll-fraction.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state", "--expose-scroll-fraction"],
     "launchFiles": ["/tmp/marlin-ap-long.md"]
   },

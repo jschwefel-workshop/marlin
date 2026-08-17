@@ -3,7 +3,7 @@
   "name": "sidebar context menu: New File creates a file in the tree",
   "comment": "Exercises the sidebar right-click context menu — a real file-system command driven through the UI (FileSystemOperations is unit-tested, but the context-menu -> action -> tree-refresh wiring was GUI-untested). Launches with a folder as sidebar root (--open-folder). happyPath: wait for the root row, expand it, right-click it, choose 'New File'. FileSystemOperations.newFile creates an empty file named 'untitled' immediately (before the rename prompt), so the file exists regardless of the rename dialog. marlin then pops an NSAlert rename dialog ('Rename'/'Cancel' buttons); we accept it (keeping the auto name), then assert a new 'sidebarRow:untitled' appears in the refreshed tree. The plan mutates /tmp/marlin-ap-folder (adds 'untitled'); stage-fixtures.sh regenerates that folder fresh each run, so re-runs are clean. Documented primitives only; requires the Debug build; stage fixtures first.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state", "--open-folder", "/tmp/marlin-ap-folder"]
   },
   "defaults": { "timeoutMs": 9000, "retryIntervalMs": 150 },

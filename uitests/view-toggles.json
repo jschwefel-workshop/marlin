@@ -3,7 +3,7 @@
   "name": "view menu toggles: sidebar, markdown toolbar, and menu-checkmark state",
   "comment": "Exercises View-menu toggles using documented AP primitives only (menu action, assert on presence/geometry, assert marked after opening the menu per the §4a caveat). Toggles whose only effect is drawn pixels the AX API cannot see (line-number gutter, invisibles glyphs, rainbow-bracket colors — see authoring §16) are asserted via their menu-item 'marked' checkmark after the menu is opened, which is the documented observable for those. Sidebar visibility is asserted by the sidebarOutline element appearing/geometry (§18). Markdown toolbar is asserted by an mdStyle.* button's presence. Requires the Debug build; opens the plain long.txt fixture so the editor exists. Stage fixtures first.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-long.txt"]
   },

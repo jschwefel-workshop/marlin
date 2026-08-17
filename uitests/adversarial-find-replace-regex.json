@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: pathological regex in find & replace — must reject/handle, never hang",
+  "comment": "Verification §2 degraded-path + Function/Data heuristics. Find & replace is regex-capable, so it's the surface most likely to HANG (catastrophic backtracking) or crash (invalid pattern, empty match, capture loops). The bar: an invalid regex is rejected with a clear status, a catastrophic pattern does not freeze the UI, an empty-match pattern does not infinite-loop, and $-capture replacement doesn't corrupt. Screenshots capture the real find-bar state for visual review.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": ["--reset-state"]
+  },
+  "defaults": { "timeoutMs": 10000, "retryIntervalMs": 200 },
+  "steps": [
+    { "id": "wait-window", "action": "waitFor", "level": "happyPath",
+      "target": { "role": "AXWindow" }, "args": { "present": true } },
+    { "id": "type-body", "action": "type", "level": "happyPath",
+      "target": { "identifier": "editorTextView" },
+      "args": { "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!\nthe quick brown fox\naaa bbb ccc\n" } },
+
+    { "id": "open-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+f" } },
+    { "id": "wait-find", "action": "waitFor", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "present": true } },
+
+    { "id": "enable-regex", "action": "press", "level": "tryToBreakIt",
+      "target": { "identifier": "findRegexToggle" },
+      "comment": "regex mode ON (id confirmed in FindReplaceBar.swift + find-regex-metachars-off.json)" },
+    { "id": "regex-is-on", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "findRegexToggle" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "catastrophic-backtrack", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" },
+      "args": { "text": "(a+)+$", "focus": false },
+      "comment": "classic catastrophic-backtracking pattern against a long 'aaaa...!' line — must NOT freeze the UI" },
+    { "id": "settle-catastrophic", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 4 } },
+    { "id": "shot-catastrophic", "action": "screenshot", "level": "tryToBreakIt",
+      "comment": "VISUAL: is the app still responsive, or frozen mid-search? Review this frame." },
+    { "id": "still-responsive", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "findStatusLabel" },
+      "assert": { "property": "value", "op": "exists" },
+      "comment": "if the status label still responds to AX, the UI thread isn't wedged" },
+
+    { "id": "clear-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "keys": "cmd+a" } },
+    { "id": "del-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "keys": "delete" } },
+
+    { "id": "invalid-regex", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" },
+      "args": { "text": "(unclosed[", "focus": false },
+      "comment": "malformed regex — must be rejected with a clear status, not crash" },
+    { "id": "settle-invalid", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 2 } },
+    { "id": "shot-invalid", "action": "screenshot", "level": "tryToBreakIt" },
+    { "id": "invalid-handled", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "findStatusLabel" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "close-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "keys": "escape" } },
+    { "id": "editor-alive", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "clear", "action": "keyPress", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+a" } },
+    { "id": "delete", "action": "keyPress", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "delete" } },
+    { "id": "quit", "action": "terminate", "level": "happyPath" }
+  ]
+}

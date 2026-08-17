@@ -3,7 +3,7 @@
   "name": "edge: rapid repeated File > New Tab (tab stress)",
   "comment": "Fires File > New Tab many times in quick succession to stress tab creation. tryToBreakIt: marlin must stay stable — still exactly one window (New Tab makes tabs, not windows; ⌘N is New Window) and a live editor after the burst. Documented primitives only (menu action repeated, assert count / exists). Each new tab is empty, so no save dialog on quit. Requires the Debug build; no fixture.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 150 },

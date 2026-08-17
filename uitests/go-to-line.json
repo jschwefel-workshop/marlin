@@ -3,7 +3,7 @@
   "name": "go-to-line: Edit → Go to Line navigates and validates boundary input",
   "comment": "Tests Go to Line sheet (Edit > Go to Line… / cmd+L). happyPath: open sheet via menu, type line 5, press Return, assert positionLabel shows Ln 5. integrationSuite: navigate to the last line of the document. tryToBreakIt: type an out-of-range line number (999999) and press Return — marlin REJECTS it (NSSound.beep) and keeps the sheet OPEN rather than clamping or navigating (TextLocator returns nil for a line beyond the count; GoToLineSheet re-beeps and stays). We assert the sheet is still up (goToLineField still present) and the app is alive, then cancel with Escape. (This corrects an earlier description that said the caret 'clamps to last line' — it does not; it rejects and beeps.) Requires staged /tmp/marlin-ap-long.txt (120 lines).",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchFiles": ["/tmp/marlin-ap-long.txt"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

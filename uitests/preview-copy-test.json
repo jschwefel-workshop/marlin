@@ -3,7 +3,7 @@
   "name": "preview copy: ⌘C in an AUTO-OPENED Markdown preview reaches the pasteboard",
   "comment": "Regression guard for the auto-preview focus bug. showPreview(true) runs from viewDidLoad when autoShowPreviewForMarkdown is on, where view.window is nil — so makeFirstResponder(webView) silently no-opped and the preview never took focus. Select All / ⌘C then went to whatever else held first responder (a Markdown-toolbar button) and copied NOTHING. CRITICAL: this plan must NOT pass --no-auto-preview and must NOT open the preview from the View menu. Both of those enter through the path that always worked and hide the bug — that is exactly why the previous version of this plan passed 33/33 while the app was broken for users. Open a .md file, let auto-preview fire, and copy. Requires staged /tmp/marlin-ap-copy-test.md and the Debug build.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-copy-test.md"]
   },

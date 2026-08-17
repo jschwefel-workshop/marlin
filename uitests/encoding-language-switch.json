@@ -3,7 +3,7 @@
   "name": "encoding/language: switch language and encoding on open content",
   "comment": "Opens a plain-text file, then drives the status-bar language and encoding popups (languageButton / encodingButton). These are custom NSButtons that pop a menu on click, so they are opened with the click action (press errors on them - see docs/autopilot-feedback.md D1/D2). To avoid hard-coding language/encoding item titles the plan picks a menu item by documented index selector and asserts the editor content is preserved across the switch. tryToBreakIt: switch language then encoding in sequence and assert the editor survives. Documented primitives only (click, waitFor, assert). Requires the Debug build; stage fixtures first.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-long.txt"]
   },

@@ -3,7 +3,7 @@
   "name": "settings persistence (1/2): change settings then quit",
   "comment": "Part 1 of a two-plan persistence check. Launches with --reset-state (known baseline), opens Settings, flips several checkboxes away from their defaults, then quits WITHOUT reset. Part 2 (settings-persistence-verify.json) relaunches WITHOUT --reset-state and asserts the changes survived. Run the two in order. Documented primitives only (waitFor, keyPress, press, terminate). Requires the Debug build. Defaults being flipped: showLineNumbers on->off, wrapLines off->on, showStatusBar on->off is avoided (would hide the bar); we use showInvisibles off->on, rainbowBrackets on->off, smartQuotes off->on.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 150 },

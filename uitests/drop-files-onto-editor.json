@@ -3,7 +3,7 @@
   "name": "real file drag-and-drop onto the editor — single + multi-file, per-tab verified",
   "comment": "Thorough coverage of marlin's Finder-drop path using AutoPilot's real cross-process file drop (drag + toFiles). Exercises the feature across level tiers: happyPath proves a multi-file drop opens BOTH files as distinct tabs in ONE window (the exact regression axis of the .fileURL-only multi-file bug, where multi-file drops fired no events unless NSFilenamesPboardType was also registered); integrationSuite switches to each tab and verifies its file's content actually loaded (not merely that the last dropped file shows); tryToBreakIt drops a single file onto an already-populated editor. Tabs are AXRadioButtons titled by filename inside the 'tab bar' AXTabGroup. Requires the Debug build (sandbox OFF), a real display + Accessibility, the AutopilotDragSource.app helper next to the autopilot binary, and staged fixtures (run stage-fixtures.sh). ⚠ BLIND SPOT: launches on an untitled, non-Markdown document, so the preview never appears and this plan only ever drops onto a VISIBLE editor. It passed 18/18 for the entire time dropping onto a rendered .md was broken. Drops onto the preview are covered by drop-files-onto-preview.json — the two plans are complementary and both must pass.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ]

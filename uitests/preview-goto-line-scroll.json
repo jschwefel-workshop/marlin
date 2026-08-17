@@ -3,7 +3,7 @@
   "name": "Go to Line scrolls the RENDERED preview (auto-preview path)",
   "comment": "Same bug class as find-scroll: Edit > Go to Line moved the hidden editor's NSTextView, so while the preview covered it the jump was invisible. FIXED by scrolling the preview proportionally to the target source line when the preview is showing. Enters via AUTO-PREVIEW and asserts the preview moved, via the --expose-scroll-fraction hook. NEGATIVE CONTROL: preview is at the top before the jump, so a non-zero fraction after proves Go-to-Line caused it. Go to Line uses a sheet (GoToLineSheet) prompting for a number; the plan types a high line number and confirms. Requires staged /tmp/marlin-ap-long.md and the Debug build with --expose-scroll-fraction.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state", "--expose-scroll-fraction"],
     "launchFiles": ["/tmp/marlin-ap-long.md"]
   },

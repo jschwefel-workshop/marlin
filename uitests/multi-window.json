@@ -3,7 +3,7 @@
   "name": "multi-window: New Window makes 2nd window; New Tab stays in same window",
   "comment": "Verifies the multi-window model: ⌘N (cmd+n) opens a SEPARATE window; ⌘T / File ▸ New Tab adds a tab in the existing window, NOT a new window. Requires Debug build and staged /tmp/marlin-ap-mw-a.txt fixture.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchFiles": ["/tmp/marlin-ap-mw-a.txt"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 150 },

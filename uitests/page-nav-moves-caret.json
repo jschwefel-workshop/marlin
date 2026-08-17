@@ -3,7 +3,7 @@
   "name": "page-nav: Page Down / Page Up move the caret (not just the viewport)",
   "comment": "Verifies the PgUp/PgDn fix that the unit tests could NOT hard-gate (AppKit's default already moves the caret in the headless harness). AppKit's stock pageDown:/pageUp: scroll the viewport but leave the insertion point behind; marlin overrides them to move the caret one visible page. AP reads the status-bar 'positionLabel' (Ln X, Col Y), which reports the caret's LOGICAL line — so a caret that actually moves shows a changed line number, and a caret left behind shows Ln 1 unchanged. That is a real machine-verifiable gate for this behavior. Uses the ISOLATED aptest bundle. Requires staged fixtures (long.txt, 122 lines) + status bar visible (default on).",
   "target": {
-    "path": "/tmp/marlin-aptest.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ],

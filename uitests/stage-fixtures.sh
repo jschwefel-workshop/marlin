@@ -27,7 +27,8 @@ fi
 for f in long.txt long.md mw-a.txt mw-b.txt open-a.txt open-b.txt open-c.txt \
          table-test.md copy-test.md unicode-content.md invalid-utf8.txt \
          regex-metachars.txt noext noop.md autolink.md tab-a.md tab-b.md \
-         demo.swift demo.md demo-cols.txt; do
+         wrapline.txt demo.swift demo.md demo-cols.txt \
+         blns-corpus.txt blns-typing-sample.txt markdown-fuzz.md; do
   cp "$SRC/$f" "/tmp/marlin-ap-$f"
 done
 # table-test.md also needs a bare /tmp/table-test.md path (used by markdown-table-preview.json)
@@ -36,6 +37,14 @@ cp "$SRC/table-test.md" /tmp/table-test.md
 # tree is deterministic (and reachable by the Debug build).
 rm -rf /tmp/marlin-ap-folder
 cp -R "$SRC/open-folder" /tmp/marlin-ap-folder
+
+# Throwaway fuzz folder for the filename-fuzz plan — a DISPOSABLE dir so naughty-name
+# renames have a contained blast radius. Regenerated fresh each run; the run harness
+# sweeps for any file that ESCAPED this dir (a traversal success = a logged defect).
+rm -rf /tmp/marlin-fuzz-folder
+mkdir -p /tmp/marlin-fuzz-folder
+printf 'alpha contents\n' > /tmp/marlin-fuzz-folder/f-alpha.txt
+printf 'bravo contents\n' > /tmp/marlin-fuzz-folder/f-bravo.txt
 
 # 2. Generated adversarial fixtures (NOT committed — created fresh each run).
 # Zero-byte file: opens empty, must not crash.

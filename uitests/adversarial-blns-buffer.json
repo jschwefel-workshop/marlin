@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: open the Big List of Naughty Strings, edit, find, transform — must not crash or hang",
+  "comment": "SFDIPOT/Data + Verification §2: attack the editor buffer with the canonical adversarial-input corpus (BLNS, 742 lines: zero-width, RTL/bidi, Zalgo, emoji/ZWJ, homoglyphs, control chars, format strings, injection payloads, reserved names). The bar: no input produces a panic, stack trace, or hang; the app stays responsive and every rejection degrades honestly. A passing AX step is NOT proof — the screenshot steps capture the real screen for visual review (a green step over a corrupted render is exactly the Go-to-Line failure). Fixture staged by stage-fixtures.sh to /tmp/marlin-ap-blns-corpus.txt.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": ["--reset-state"],
+    "launchFiles": ["/tmp/marlin-ap-blns-corpus.txt"]
+  },
+  "defaults": { "timeoutMs": 12000, "retryIntervalMs": 200 },
+  "steps": [
+    { "id": "wait-window", "action": "waitFor", "level": "happyPath",
+      "target": { "role": "AXWindow" }, "args": { "present": true } },
+    { "id": "wait-editor", "action": "waitFor", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "present": true } },
+    { "id": "settle-open", "action": "wait", "level": "happyPath", "args": { "seconds": 3 } },
+
+    { "id": "shot-loaded", "action": "screenshot", "level": "happyPath",
+      "comment": "VISUAL: the corpus rendered without crashing — review this frame." },
+    { "id": "editor-still-there", "action": "assert", "level": "happyPath",
+      "target": { "identifier": "editorTextView" },
+      "assert": { "property": "value", "op": "exists" } },
+    { "id": "status-responsive", "action": "assert", "level": "happyPath",
+      "target": { "identifier": "positionLabel" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "select-all", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+a" } },
+    { "id": "settle-select", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 2 } },
+    { "id": "shot-selected", "action": "screenshot", "level": "tryToBreakIt" },
+
+    { "id": "sort-adversarial", "action": "menu", "level": "tryToBreakIt",
+      "args": { "menuPath": ["Edit", "Text", "Sort Lines Ascending"] },
+      "comment": "sorting 742 lines of mixed-script/control-char content must not hang or crash" },
+    { "id": "settle-sort", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 3 } },
+    { "id": "shot-sorted", "action": "screenshot", "level": "tryToBreakIt" },
+    { "id": "editor-survived-sort", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" },
+      "assert": { "property": "value", "op": "exists" } },
+
+    { "id": "open-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+f" } },
+    { "id": "wait-find", "action": "waitFor", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "present": true } },
+    { "id": "find-zero-width", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" },
+      "args": { "text": "​", "focus": false },
+      "comment": "search for a zero-width space present in the corpus" },
+    { "id": "settle-find", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 2 } },
+    { "id": "find-status-ok", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "findStatusLabel" },
+      "assert": { "property": "value", "op": "exists" } },
+    { "id": "close-find", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "findField" }, "args": { "keys": "escape" } },
+
+    { "id": "clear", "action": "keyPress", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "cmd+a" } },
+    { "id": "delete", "action": "keyPress", "level": "happyPath",
+      "target": { "identifier": "editorTextView" }, "args": { "keys": "delete" } },
+    { "id": "still-alive-after-clear", "action": "assert", "level": "happyPath",
+      "target": { "identifier": "editorTextView" },
+      "assert": { "property": "value", "op": "equals", "expected": "" } },
+    { "id": "quit", "action": "terminate", "level": "happyPath" }
+  ]
+}

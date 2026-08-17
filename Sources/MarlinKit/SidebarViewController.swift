@@ -573,6 +573,13 @@ extension SidebarViewController {
         alert.addButton(withTitle: "Cancel")
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 24))
         field.stringValue = url.lastPathComponent
+        // Expose the rename field to the accessibility API so VoiceOver and UI
+        // automation can reach it (a bare NSAlert accessory is not addressable
+        // otherwise).
+        field.setAccessibilityElement(true)
+        field.setAccessibilityRole(.textField)
+        field.setAccessibilityIdentifier("renameField")
+        field.setAccessibilityLabel("New name")
         alert.accessoryView = field
         // Focus the field and select all so typing replaces the placeholder name.
         alert.window.initialFirstResponder = field

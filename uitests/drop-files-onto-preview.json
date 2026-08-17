@@ -3,7 +3,7 @@
   "name": "drop files onto a RENDERED Markdown preview (not the editor)",
   "comment": "Regression guard. While the preview is showing it covers the editor and `scrollView.isHidden = true`; a hidden view gets no drag events, so a file dropped on a rendered .md landed on the WKWebView, which had no file-drop handling and silently ignored it. Since auto-preview became the default this is the NORMAL state of every Markdown document, so drops appeared broken outright. CRITICAL: do NOT pass --no-auto-preview and do NOT open the preview from the View menu — either enters through the editor-visible path, which always worked. That is exactly why drop-files-onto-editor.json passed 18/18 while this was broken: it starts on an untitled (non-Markdown) document, so the preview never appears. NOTE ON ORDER: each dropped .txt becomes the active tab, which is NOT Markdown, so the preview disappears. Every drop must therefore happen while the .md tab is still active — the multi-file drop runs FIRST, and the single-file drop re-activates the .md tab before it. Requires the Debug build and staged fixtures.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ],

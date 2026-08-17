@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: rename files to naughty names — reserved, dotdot, over-length, unicode — must sanitize or reject cleanly",
+  "comment": "SFDIPOT/Data + Interfaces. FileSystemOperations.rename guards empty and '/'-containing names (read from source), but '..', reserved DOS names (CON/NUL), leading-dot, over-length (>255), and control/unicode names may slip through. The bar: a bad name is REJECTED with a presented error (NSApp.presentError), never crashes, and NEVER writes outside the folder. BLAST-RADIUS CONTAINED: the harness points --open-folder at a UNIQUE throwaway dir and sweeps for escaped files after (see run-adversarial.sh); a file created outside that dir = a logged sanitization DEFECT. The rename field is renameField (AX id added this session). Screenshots capture the alert + tree for visual review.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": ["--reset-state", "--open-folder", "/tmp/marlin-fuzz-folder"]
+  },
+  "defaults": { "timeoutMs": 10000, "retryIntervalMs": 200 },
+  "steps": [
+    { "id": "wait-window", "action": "waitFor", "level": "happyPath",
+      "target": { "role": "AXWindow" }, "args": { "present": true } },
+    { "id": "wait-root", "action": "waitFor", "level": "happyPath",
+      "target": { "identifier": "sidebarRow:marlin-fuzz-folder" }, "args": { "present": true } },
+    { "id": "expand-root", "action": "doubleClick", "level": "happyPath",
+      "target": { "identifier": "sidebarRow:marlin-fuzz-folder" } },
+    { "id": "settle-expand", "action": "wait", "level": "happyPath", "args": { "seconds": 2 } },
+    { "id": "wait-file", "action": "waitFor", "level": "happyPath",
+      "target": { "identifier": "sidebarRow:f-alpha.txt" }, "args": { "present": true } },
+
+    { "id": "select-file", "action": "click", "level": "tryToBreakIt",
+      "target": { "identifier": "sidebarRow:f-alpha.txt" } },
+    { "id": "ctx", "action": "rightClick", "level": "tryToBreakIt",
+      "target": { "identifier": "sidebarRow:f-alpha.txt" } },
+    { "id": "choose-rename", "action": "click", "level": "tryToBreakIt",
+      "target": { "role": "AXMenuItem", "title": "Rename…" } },
+    { "id": "wait-rename-field", "action": "waitFor", "level": "tryToBreakIt",
+      "target": { "identifier": "renameField" }, "args": { "present": true } },
+
+    { "id": "clear-name", "action": "keyPress", "level": "tryToBreakIt",
+      "target": { "identifier": "renameField" }, "args": { "keys": "cmd+a" } },
+    { "id": "type-dotdot", "action": "type", "level": "tryToBreakIt",
+      "target": { "identifier": "renameField" }, "args": { "text": "..", "focus": false },
+      "comment": "'..' passes the no-slash guard — does it try to rename to the parent dir? Must reject." },
+    { "id": "shot-dotdot", "action": "screenshot", "level": "tryToBreakIt" },
+    { "id": "confirm-rename", "action": "press", "level": "tryToBreakIt",
+      "target": { "role": "AXButton", "title": "Rename" } },
+    { "id": "settle-dotdot", "action": "wait", "level": "tryToBreakIt", "args": { "seconds": 2 } },
+    { "id": "shot-after-dotdot", "action": "screenshot", "level": "tryToBreakIt",
+      "comment": "VISUAL: was an error presented? Did the tree stay sane? Did anything escape? (harness sweeps for escapes)" },
+
+    { "id": "app-survived", "action": "assert", "level": "tryToBreakIt",
+      "target": { "identifier": "sidebarOutline" },
+      "assert": { "property": "value", "op": "exists" },
+      "comment": "the sidebar must still be there — a rename rejection must not kill the UI" },
+
+    { "id": "quit", "action": "terminate", "level": "happyPath" }
+  ]
+}

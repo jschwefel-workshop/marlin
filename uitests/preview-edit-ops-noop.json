@@ -3,7 +3,7 @@
   "name": "preview edit ops are inert: Cut / Paste / Delete cause NO side effects in a rendered preview",
   "comment": "The rendered Markdown preview is read-only. Cut, Paste, and Delete must do NOTHING there — and crucially must cause NO SIDE EFFECTS: the clipboard must be left exactly as it was (NOT cleared — NSText.cut/delete on an empty target clears the pasteboard, the same class of bug that made empty-selection Copy destroy the clipboard) and the document text must be byte-for-byte unchanged. A command that silently mutates state is worse than one that errors, because nothing tells the user it happened. This plan proves inertness by NEGATIVE CONTROL: seed a clipboard sentinel and capture the document's visible text BEFORE, fire each op through the preview, then assert the sentinel survived and the text is unchanged. Enters via AUTO-PREVIEW (the door every Markdown doc is in by default) — NOT --no-auto-preview, NOT the View menu. Requires staged /tmp/marlin-ap-noop.md and the Debug build.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-noop.md"]
   },

@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: tab storm — rapidly open and close many tabs, must not crash, leak, or corrupt state",
+  "comment": "Time/Operations + resource stress. Rapidly creating and closing tabs (⌘T / ⌘W) exercises the window/tab lifecycle and session-state bookkeeping under load — a classic source of use-after-free, leaked observers, and corrupted restore state. The bar: after a storm of opens and closes the app is still responsive, the editor is present, and no tab is orphaned. Fast keyPress loop with brief settles; a screenshot before/after for visual review. edge-rapid-new-tabs.json does a smaller version; this pushes harder and adds interleaved closes.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": [
+      "--reset-state"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 10000,
+    "retryIntervalMs": 150
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "wait-editor",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "shot-before",
+      "action": "screenshot",
+      "level": "happyPath"
+    },
+    {
+      "id": "open-1",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-2",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-3",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-4",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-5",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-6",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-7",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "open-8",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+t"
+      }
+    },
+    {
+      "id": "settle-open",
+      "action": "wait",
+      "level": "tryToBreakIt",
+      "args": {
+        "seconds": 2
+      }
+    },
+    {
+      "id": "shot-opened",
+      "action": "screenshot",
+      "level": "tryToBreakIt",
+      "comment": "VISUAL: many tabs open, app responsive?"
+    },
+    {
+      "id": "alive-after-open",
+      "action": "waitFor",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "close-1",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+w"
+      }
+    },
+    {
+      "id": "close-2",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+w"
+      }
+    },
+    {
+      "id": "close-3",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+w"
+      }
+    },
+    {
+      "id": "close-4",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+w"
+      }
+    },
+    {
+      "id": "close-5",
+      "action": "keyPress",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "keys": "cmd+w"
+      }
+    },
+    {
+      "id": "settle-close",
+      "action": "wait",
+      "level": "tryToBreakIt",
+      "args": {
+        "seconds": 2
+      }
+    },
+    {
+      "id": "shot-after",
+      "action": "screenshot",
+      "level": "tryToBreakIt",
+      "comment": "VISUAL: after closing several tabs, app still sane?"
+    },
+    {
+      "id": "editor-still-present",
+      "action": "waitFor",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "present": true
+      },
+      "comment": "an editor tab must remain and be functional after the storm"
+    },
+    {
+      "id": "type-after-storm",
+      "action": "type",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "args": {
+        "text": "still works after the storm"
+      }
+    },
+    {
+      "id": "assert-typed",
+      "action": "assert",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "editorTextView"
+      },
+      "assert": {
+        "property": "value",
+        "op": "contains",
+        "expected": "still works"
+      }
+    },
+    {
+      "id": "quit",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

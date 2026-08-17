@@ -3,7 +3,7 @@
   "name": "Markdown preview keyboard scroll: End to bottom, Home back to top",
   "comment": "Regression for the 2.6.x preview keyboard-scroll bug: navigation keys did nothing in the WKWebView preview because it never took first responder and content JS was disabled. Opens a long Markdown file, shows the preview, focuses it, presses End, captures before/after. integrationSuite adds Home to verify scrolling back up. NOTE: element-scoped WKWebView screenshots require marlin to be frontmost during capture (WebKit/ScreenCaptureKit limitation). Requires staged /tmp/marlin-ap-long.md fixture. ⚠ BLIND SPOT: --no-auto-preview enters through the editor-visible path, so this plan cannot catch any bug that only occurs when the preview is auto-opened at launch — the state EVERY Markdown document is in by default. That is a deliberate tradeoff (this plan must drive the editor), not an oversight. The auto-preview path is covered by preview-copy-test.json and drop-files-onto-preview.json; any new preview behavior needs coverage there too, not here.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state",
       "--no-auto-preview"

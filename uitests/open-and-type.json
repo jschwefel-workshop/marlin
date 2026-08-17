@@ -2,7 +2,7 @@
   "schemaVersion": "1.1",
   "name": "open-and-type: basic editing with undo and large paste",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

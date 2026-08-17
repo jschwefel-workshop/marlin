@@ -3,7 +3,7 @@
   "name": "status bar toggles: show/hide status bar, word count, line numbers",
   "comment": "Exercises the View menu toggles for status bar, word count, and line numbers. happyPath: verify status bar elements exist at launch (default on), toggle status bar off then on, assert positionLabel exists after re-enabling. integrationSuite: toggle word count (documentStatsLabel disappears/reappears). tryToBreakIt: rapidly toggle status bar off and on multiple times.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

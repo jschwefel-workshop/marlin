@@ -3,7 +3,7 @@
   "name": "settings: tab-width field rejects non-numeric input",
   "comment": "tryToBreakIt: type invalid input into the tab-width Settings field and commit. marlin's fix reverts an invalid entry to the stored value on end-editing, but that revert is triggered by focus-loss and is NOT observable under AutoPilot \u2014 `commit:true` (Return) does not fire the field's controlTextDidEndEditing the way a real focus change does (see AUTHORING-DOC DEFECT D4 in docs/autopilot-feedback.md). So this plan asserts the OBSERVABLE safety properties instead: after the bad input the field control still exists, the Settings window stays interactive (a neighboring checkbox still toggles), and nothing crashes. The value-clamping contract itself is covered exhaustively by PreferencesTests at the model layer. One edit per field per session (AP same-field re-edit limit, D3). Requires the Debug build.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ]

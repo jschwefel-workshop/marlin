@@ -3,7 +3,7 @@
   "name": "find scrolls the RENDERED preview to a match (auto-preview path)",
   "comment": "Regression guard for the find-scroll bug: Find found matches (the count incremented) but never scrolled the preview WebView, so a match below the fold stayed off screen — because selectMatch scrolled the hidden editor's NSTextView, not the preview. FIXED by scrolling the preview to the match's source line when the preview is showing. This plan replaces the old KNOWN-FAILING version, which encoded the bug as acceptable (expected red) and entered via --no-auto-preview + View menu — the door users never take. It now enters via AUTO-PREVIEW and asserts the preview actually moved, using the --expose-scroll-fraction test hook (AX can't read a WKWebView's scroll offset). NEGATIVE CONTROL: assert the preview is at the top before searching, so 'it scrolled' can't be a false pass. Requires staged /tmp/marlin-ap-long.md and the Debug build launched with --expose-scroll-fraction.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state", "--expose-scroll-fraction"],
     "launchFiles": ["/tmp/marlin-ap-long.md"]
   },

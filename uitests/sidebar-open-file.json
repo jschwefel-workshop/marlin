@@ -3,7 +3,7 @@
   "name": "Folders pane: double-click a file opens it (in the same window)",
   "comment": "Regression for 'cannot open a file from the Folders pane'. Opens a folder as a sidebar root (--open-folder), expands it (double-click the root row by its sidebarRow:<name> identifier), double-clicks a file, and asserts the editor shows that file's contents and only ONE window exists. Requires the Debug build (sandbox off, so the tree enumerates) and the staged folder fixture (run stage-fixtures.sh).",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state",
       "--open-folder",

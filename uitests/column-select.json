@@ -3,7 +3,7 @@
   "name": "text transforms and column selection mode",
   "comment": "Tests Edit > Text menu transforms plus Column Selection Mode. Column mode is NOT reachable via the menu action (the item is disabled at menu-open time — see docs/autopilot-feedback.md), but it HAS a key equivalent (Option-Command-B), so it is driven via keyPress and asserted through the columnModeLabel status element (shows 'BLK' when on). happyPath: type multiline text, select all, make upper case (assert 'ALPHA'), make lower case (assert 'alpha'). integrationSuite: Capitalize, then sort ascending/descending, assert content survives; toggle column mode on via cmd+opt+b and assert columnModeLabel shows BLK, toggle off. tryToBreakIt: sort twice in a row, assert no crash. Documented primitives only.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

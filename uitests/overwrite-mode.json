@@ -3,7 +3,7 @@
   "name": "overwrite (type-over) mode: Insert key, type-over, paste-over, click INS/OVR pill",
   "comment": "Drives marlin's overwrite (type-over) mode end-to-end. Requires AutoPilot >= 3.2 (the `insert` key + `exec` step) and the marlin build with the modeLabel AX id + the overwrite paste/click fixes. pcStyleNavigationKeys defaults on (the gate for overwrite). happyPath: type ABCDEF, caret to start, press `insert` -> the status-bar INS/OVR pill (modeLabel) reads OVR; type XY -> content becomes XYCDEF (type-over replaces, does not insert). integrationSuite: set the clipboard via exec (pbcopy), caret to start, paste -> content becomes PQCDEF (PASTE overwrites too - regression guard for the bug where paste in OVR inserted instead of overwriting). integrationSuite: CLICK the INS/OVR pill (modeLabel) -> it toggles back to INS (regression guard for the bug where the pill was a static label and clicking did nothing); click again -> OVR. Documented primitives only; requires the Debug build; stage fixtures first (none needed here, starts from an untitled doc).",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 9000, "retryIntervalMs": 150 },

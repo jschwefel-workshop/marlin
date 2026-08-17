@@ -2,7 +2,7 @@
   "schemaVersion": "1.1",
   "name": "find-replace: find, next, replace, regex, no-match adversarial",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

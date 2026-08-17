@@ -3,7 +3,7 @@
   "name": "word wrap toggle: View > Wrap Lines changes status bar indicator",
   "comment": "Tests the word wrap toggle via View > Wrap Lines. The status bar button titled 'Wrap: Off' / 'Wrap: On' is the most direct observable side-effect of the toggle (positionLabel/documentStatsLabel are unchanged). happyPath: open marlin, assert wrap is off (default), toggle on, assert button title changes to 'Wrap: On', toggle off, assert button returns to 'Wrap: Off'. integrationSuite: types a long line and toggles wrap to verify layout doesn't crash.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"]
   },
   "defaults": { "timeoutMs": 8000, "retryIntervalMs": 100 },

@@ -3,7 +3,7 @@
   "name": "show-invisibles: drawing markers near a bottom-of-doc layout hole must not crash",
   "comment": "Regression for the 2.9.3 Show-Invisibles crash. Root cause: InvisiblesLayoutManager.drawGlyphs positioned each space/tab marker with boundingRect(forGlyphRange:in:), which forces layout; when an unfilled layout hole existed at the document bottom, that fill ran during the window display cycle and threw → hard crash. The fix positions markers from already-laid-out geometry (location(forGlyphAt:) + lineFragmentRect(...withoutAdditionalLayout:true)). This plan drives the exact gesture: open a long doc, turn Show Invisibles ON, jump to the very bottom (forcing a fresh draw of the end region), add trailing lines and jump to the bottom again — all with markers being drawn. If the fix regresses, marlin crashes here and AP reports the process gone; if it holds, the window is still present at the end. Uses the ISOLATED aptest bundle so it never touches the user's real marlin. Requires staged fixtures + the isolated aptest build.",
   "target": {
-    "path": "/tmp/marlin-aptest.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": [
       "--reset-state"
     ],

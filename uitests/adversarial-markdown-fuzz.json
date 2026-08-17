@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.1",
+  "name": "adversarial: pathological markdown — deep nesting, unclosed fences, ragged tables, BLNS in md — preview must not crash or hang",
+  "comment": "Function/Data. The Markdown preview parses + renders arbitrary text in a WKWebView; malformed or pathological markdown is the crash/hang risk (deeply nested lists, an unclosed code fence swallowing the rest, ragged tables, HTML injection, BLNS content). The bar: the preview renders SOMETHING and stays responsive; no parser crash, no hang, no script execution from injected HTML. Typed live so the preview updates incrementally. Screenshots capture the rendered preview for visual review. Launched with a fresh untitled doc set to Markdown via the .md tab.",
+  "target": {
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
+    "launchArgs": [
+      "--reset-state"
+    ],
+    "launchFiles": [
+      "/tmp/marlin-ap-markdown-fuzz.md"
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 12000,
+    "retryIntervalMs": 200
+  },
+  "steps": [
+    {
+      "id": "wait-window",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "role": "AXWindow"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "show-preview",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Markdown Preview"
+        ]
+      }
+    },
+    {
+      "id": "wait-preview",
+      "action": "waitFor",
+      "level": "happyPath",
+      "target": {
+        "identifier": "markdownPreviewWebView"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "settle-preview",
+      "action": "wait",
+      "level": "happyPath",
+      "args": {
+        "seconds": 6
+      }
+    },
+    {
+      "id": "shot-baseline",
+      "action": "screenshot",
+      "level": "happyPath",
+      "comment": "VISUAL: baseline rendered preview."
+    },
+    {
+      "id": "web-area-present",
+      "action": "waitFor",
+      "level": "tryToBreakIt",
+      "target": {
+        "role": "AXWebArea"
+      },
+      "args": {
+        "present": true
+      }
+    },
+    {
+      "id": "preview-survives",
+      "action": "assert",
+      "level": "tryToBreakIt",
+      "target": {
+        "identifier": "markdownPreviewWebView"
+      },
+      "assert": {
+        "property": "value",
+        "op": "exists"
+      },
+      "comment": "the preview web view must remain present and rendering — a parse failure must degrade to showing raw/partial, never crash the view"
+    },
+    {
+      "id": "shot-final",
+      "action": "screenshot",
+      "level": "tryToBreakIt",
+      "comment": "VISUAL: preview still rendering after the adversarial .md content."
+    },
+    {
+      "id": "toggle-off",
+      "action": "menu",
+      "level": "happyPath",
+      "args": {
+        "menuPath": [
+          "View",
+          "Show Markdown Preview"
+        ]
+      }
+    },
+    {
+      "id": "quit",
+      "action": "terminate",
+      "level": "happyPath"
+    }
+  ]
+}

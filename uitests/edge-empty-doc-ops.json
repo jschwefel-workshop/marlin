@@ -3,7 +3,7 @@
   "name": "edge: editing operations on an empty (zero-byte) document",
   "comment": "Opens a zero-byte file. tryToBreakIt: run editing commands that have nothing to act on — select-all, copy, cut, delete, forward-delete — on the empty document; marlin must not crash and the editor must stay present and empty. Also undo/redo with nothing in history. Documented primitives only (keyPress, menu, assert exists). Requires the Debug build; stage fixtures first (creates /tmp/marlin-ap-zero-byte.txt).",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-zero-byte.txt"]
   },

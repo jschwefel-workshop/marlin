@@ -3,7 +3,7 @@
   "name": "save: in-place Save (cmd+s) on a titled document",
   "comment": "Verifies that Save (cmd+s) on an already-titled document (opened from a path) writes in place WITHOUT raising the system Save panel and leaves the app fully interactive. The save/encoding/line-ending/whitespace logic is unit-tested (TextDocumentEncodingTests, TextHygieneTests, LineEndingsTests); this covers the end-to-end UI path that no other plan drove. We cannot read the file from disk mid-plan, so we assert the OBSERVABLE safety property: after cmd+s the plan is not blocked by a modal panel (a system Save panel would stall the next step), the edited content is still present, and typing afterward still lands (app alive). tryToBreakIt: a SECOND edit + second cmd+s (repeat save) also stays interactive. NOTE: Save As (new document / new path) uses the system Save panel, a separate process AutoPilot cannot drive — not covered here. Documented primitives only; requires the Debug build; stage fixtures first.",
   "target": {
-    "path": "/Volumes/Scratch/Xcode/DerivedData/Debug/marlin.app",
+    "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchArgs": ["--reset-state"],
     "launchFiles": ["/tmp/marlin-ap-open-a.txt"]
   },
