@@ -24,6 +24,10 @@ unrelated. This is the first submission of a new app, so expect the Guideline 2.
   1. **Register the bundle id** on the Developer portal (if `produce` doesn't auto-create it).
   2. **App Privacy → Publish** — no API exists; portal-only, once per app.
 
+**Signing certs — current status (resolved 2026-08-17):** ALL required certs are in
+the login keychain and escrowed. Nothing to create for a normal submission. See Step 0c
+for the recovery path if a cert is ever lost.
+
 ---
 
 ## Step 0 — one-time prerequisites (do these first, by hand)
@@ -37,18 +41,85 @@ Profiles → Identifiers → **+** → App IDs → App → description "Marlin",
 bundle id `io.github.jschwefel-workshop.marlin`. *(Or let `produce` in Step 1 create
 it — check the portal after.)*
 
-**0c. Signing certs — status (verified on this system):**
-- **Apple Distribution** (signs the app): ✅ already in the keychain (team P46UWRKPX9).
-- **Mac Installer Distribution** (signs the App Store `.pkg` installer): ❌ NOT on the
-  system, NOT in 1Password/escrow (the "all four" escrow has Apple Development,
-  Developer ID Application, Developer ID Installer, Apple Distribution — not this one).
-  **Creating it requires an Admin ASC key** (App-Manager cannot), exactly as medit hit.
-  **The step (yours):** ASC → Users and Access → Integrations → generate a *temporary
-  Admin* key → then `scripts/build-appstore.sh` self-provisions the installer cert via
-  `xcodebuild -allowProvisioningUpdates` + the Admin key (this is how medit signed
-  build 323) → **revoke the temporary Admin key.** Publishing Doctrine §4a.0.
+**0c. Signing certs — RESOLVED (2026-08-17). Both certs present + escrowed; no action for a normal run.**
+- **Apple Distribution** (signs the `.app`): ✅ in the keychain (team P46UWRKPX9), escrowed
+  in `AppleIdentities-ALL-P46UWRKPX9-20260806.p12`.
+- **Mac Installer Distribution** = *"3rd Party Mac Developer Installer"* (signs the App
+  Store `.pkg`): ✅ created 2026-08-17 via the ASC API, imported to the login keychain,
+  and escrowed to **iCloud `Developer/Apple/Signing/MacInstallerDistribution-P46UWRKPX9-20260817.p12`**
+  + **1Password** ("Mac Installer Distribution (.p12) passphrase — P46UWRKPX9") + a
+  recovery README in iCloud `Developer/Apple/_key-recovery/`. Cert id `R295MYP52X`, exp 2027-08-17.
+  Confirm any time with:
+  ```
+  security find-identity -v | grep "3rd Party Mac Developer Installer"
+  ```
 
-  *This is the ONE genuinely manual, Admin-gated step. Everything else is scripted.*
+  **History (why this was a wall):** a prior agent self-provisioned this cert with a
+  temporary Admin key and never escrowed the private key, so it was lost and had to be
+  re-created from scratch. Escrow now prevents recurrence.
+
+  **RECOVERY — only if the cert is ever lost** (keychain query above is empty):
+  1. First try restoring from escrow:
+     `security import "<iCloud>/…/MacInstallerDistribution-P46UWRKPX9-<date>.p12" -k login.keychain-db -P <passphrase from 1Password> -T /usr/bin/productsign -T /usr/bin/productbuild`
+  2. If the escrow is also gone, RE-CREATE it. This needs an **Admin** ASC key
+     (App-Manager returns 403 for cert creation). Generate a *temporary* Admin key
+     (ASC → Users and Access → Integrations), then:
+     ```
+     ADMIN_KEY_ID=<id> ADMIN_ISSUER_ID=<uuid> \
+     ADMIN_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_<id>.p8 \
+     scripts/provision-installer-cert.sh
+     ```
+     It creates the cert, imports it, escrows the `.p12`, and prints the passphrase to
+     store in 1Password + the recovery README. **Then revoke the temporary Admin key.**
+     Publishing Doctrine §4a.0.
+
+---
+
+## Step 0d — package the app into an uploadable `.pkg` (SCRIPTED)
+
+This is the build-and-sign half — turning source into a store-signable installer. It's
+what `scripts/build-appstore.sh` automates; the sequence below is what it runs so an
+agent can drive or debug it directly.
+
+**Preconditions** (all true as of 2026-08-17): both signing certs in the keychain
+(Step 0c), `fastlane/.env` present with the App-Manager ASC key, tree builds + tests
+green. Verify fast:
+```
+scripts/appstore-preflight.sh          # sanity: certs, env, versions
+security find-identity -v | grep -E "Apple Distribution|3rd Party Mac Developer Installer"
+```
+
+**The build:**
+```
+scripts/build-appstore.sh              # MEDIT_SKIP_TESTS=1 to skip the GUI test gate
+```
+It, in order:
+1. **Stamps the build number** from the commit count (`scripts/set-build-number.sh`) —
+   each upload needs a unique, monotonically increasing build number.
+2. **Archives** universal (x86_64 + arm64), Release config →
+   `build/marlin.xcarchive`.
+3. **Exports for App Store** → `build/appstore-export/*.pkg`, using
+   `xcodebuild -exportArchive -allowProvisioningUpdates` with the ASC key. The export
+   signs the `.app` with **Apple Distribution** and wraps it in a `.pkg` signed with
+   **3rd Party Mac Developer Installer** (the Mac Installer Distribution cert). The
+   provisioning-updates flag lets it fetch/refresh the App Store provisioning profile;
+   it does NOT need to create certs (they exist).
+   - `ExportOptions-AppStore.plist` sets `method: app-store`, `teamID: P46UWRKPX9`.
+
+**Verify the package before uploading** (the .pkg must be signed by the *installer*
+cert, and Gatekeeper WILL reject it locally — that's expected; never `installer`-run it):
+```
+pkgutil --check-signature build/appstore-export/*.pkg   # expect "3rd Party Mac Developer Installer"
+```
+
+**Upload** — either lane below (both use the App-Manager key):
+```
+xcrun altool --upload-app -f build/appstore-export/*.pkg -t macos \
+  --apiKey UU57HJ85V8 --apiIssuer c496b8e1-2e58-434c-8972-8eab97ec6db0
+# or: fastlane mac submit  (Step 1 #8 wraps this + submits for review)
+```
+
+Everything from here (create record, metadata, submit, attach video) is Step 1.
 
 ---
 

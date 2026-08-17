@@ -45,8 +45,15 @@ rm -rf "$EXPORT_DIR"
 # the export previously failed with "No signing certificate 'Mac Installer
 # Distribution' found" — the flag was absent, so xcodebuild couldn't self-provision.
 #
-# Creating certs requires an authenticated session; use the App Store Connect API
-# key (same env the fastlane lanes read; loaded from fastlane/.env if present).
+# NOTE (2026-08-17): the Mac Installer Distribution cert now EXISTS in the login
+# keychain (identity "3rd Party Mac Developer Installer: JASON M SCHWEFEL
+# (P46UWRKPX9)"), created via the ASC API and escrowed (iCloud Signing/ + 1Password
+# + recovery README). Because the cert already exists, the App-Manager key below is
+# sufficient to export — it does NOT need to create certs. If you ever have to
+# RE-CREATE the cert (key lost), that step needs an ADMIN ASC key, not App-Manager;
+# do it out-of-band (see scripts/provision-installer-cert.sh) BEFORE running this.
+#
+# The App Store Connect API key is loaded from fastlane/.env if present.
 [[ -f fastlane/.env ]] && { set -a; source fastlane/.env; set +a; }
 : "${ASC_KEY_ID:?set ASC_KEY_ID (or provide fastlane/.env)}"
 : "${ASC_ISSUER_ID:?set ASC_ISSUER_ID}"
