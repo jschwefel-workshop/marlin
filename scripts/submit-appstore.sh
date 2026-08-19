@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 BUNDLE="io.github.jschwefel-workshop.marlin"
 APP_NAME="Marlin: Text & Markdown Editor"
 SKU="Marlin"
-APPLE_ID="jason.schwefel78@gmail.com"
+APPLE_ID="jschwefel@icloud.com"
 TEAM="P46UWRKPX9"
 
 pause() { print -n "\n>>> $1  (press Return to continue, Ctrl-C to stop) "; read _; }
@@ -39,26 +39,69 @@ check() {
   [ -d fastlane/metadata/en-US ] && print "  [ok] metadata/en-US present" || { print "  [MISSING] fastlane/metadata/en-US"; ok=0; }
   # the demo video (attached by hand later, but confirm it exists)
   [ -f docs/app-store/appstore-demo.mov ] && print "  [ok] demo video present (uploaded by \047submit-appstore.sh video\047 — scripted)" || print "  [warn] docs/app-store/appstore-demo.mov not found"
-  # signing note
-  [ -f fastlane/Matchfile ] && print "  [ok] Matchfile present (signing set up)" \
-    || print "  [ACTION] Mac Installer Distribution cert missing — self-provision it ONCE via build-appstore.sh + a temporary Admin key (Step 0c). Apple Distribution app-cert IS present; only the .pkg installer signer is missing."
+  # signing identities — check the ACTUAL keychain, not a Matchfile.
+  security find-identity -v 2>/dev/null | grep -q "Apple Distribution: JASON M SCHWEFEL" \
+    && print "  [ok] Apple Distribution identity (signs the .app)" \
+    || { print "  [MISSING] Apple Distribution identity — restore from iCloud .p12 escrow (Step 0c)"; ok=0; }
+  security find-identity -v 2>/dev/null | grep -q "3rd Party Mac Developer Installer" \
+    && print "  [ok] Mac Installer Distribution identity (signs the .pkg)" \
+    || { print "  [MISSING] Mac Installer Distribution identity — restore/recreate (Step 0c: scripts/provision-installer-cert.sh)"; ok=0; }
   print ""
   [ "$ok" -eq 1 ] && print "preconditions OK" || { print "FIX the [MISSING] items above first."; return 1; }
 }
 
-create_record() {
-  print "=== create the ASC app record (fastlane produce) ==="
-  print "    A brand-new app has no record; deliver needs it to exist first."
-  set -a; source fastlane/.env; set +a
-  fastlane produce create \
-    --username "$APPLE_ID" \
-    --app_identifier "$BUNDLE" \
-    --app_name "$APP_NAME" \
-    --sku "$SKU" \
-    --team_id "$TEAM" \
-    --platforms "osx" \
-    --language "en-US" \
-    || { print "  produce failed — the record may already exist (fine) or the bundle id needs registering (Step 0b)."; }
+# Small python helper: run an authenticated ASC API call. Prints the requested field(s).
+# $1 = "app_id" | "bundle_id" | "register_bundle". Auth from fastlane/.env (or defaults).
+_asc() {
+  set -a; source fastlane/.env 2>/dev/null; set +a
+  ASC_ACTION="$1" \
+  KID="${ASC_KEY_ID:-UU57HJ85V8}" ISS="${ASC_ISSUER_ID:-c496b8e1-2e58-434c-8972-8eab97ec6db0}" \
+  KP="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_UU57HJ85V8.p8}" \
+  BUNDLE="$BUNDLE" python3 - <<'PY'
+import os,time,json,jwt,urllib.request,urllib.error
+kid=os.environ['KID']; iss=os.environ['ISS']; kp=os.path.expanduser(os.environ['KP'])
+bundle=os.environ['BUNDLE']; action=os.environ['ASC_ACTION']
+def tok(): return jwt.encode({"iss":iss,"iat":int(time.time()),"exp":int(time.time())+900,"aud":"appstoreconnect-v1"},
+                             open(kp).read(),algorithm="ES256",headers={"kid":kid,"typ":"JWT"})
+BASE="https://api.appstoreconnect.apple.com/v1"
+def api(method,url,body=None):
+    h={"Authorization":f"Bearer {tok()}"}; data=None
+    if body is not None: h["Content-Type"]="application/json"; data=json.dumps(body).encode()
+    r=urllib.request.Request(url if url.startswith("http") else BASE+url,method=method,data=data,headers=h)
+    try: resp=urllib.request.urlopen(r,timeout=60); return resp.status,resp.read()
+    except urllib.error.HTTPError as e: return e.code,e.read()
+if action=="app_id":
+    sc,b=api("GET",f"/apps?filter[bundleId]={bundle}")
+    d=json.loads(b).get("data",[]) if sc==200 else []
+    print(d[0]["id"] if d else "")
+elif action=="bundle_id":
+    sc,b=api("GET",f"/bundleIds?filter[identifier]={bundle}")
+    d=json.loads(b).get("data",[]) if sc==200 else []
+    print(d[0]["id"] if d else "")
+elif action=="register_bundle":
+    sc,b=api("GET",f"/bundleIds?filter[identifier]={bundle}")
+    if json.loads(b).get("data"): print("exists"); raise SystemExit(0)
+    sc,b=api("POST","/bundleIds",{"data":{"type":"bundleIds","attributes":{
+        "identifier":bundle,"name":"Marlin","platform":"MAC_OS","seedId":os.environ.get("TEAM","P46UWRKPX9")}}})
+    print("registered" if sc in (200,201) else f"FAILED {sc} "+b.decode()[:200])
+PY
+}
+
+# True (0) iff the App Store Connect App record exists. The API cannot CREATE it
+# (Apple returns 403 by design — app records are website-only, once per app), so this is
+# the real gate the pipeline branches on.
+app_exists() { [ -n "$(_asc app_id)" ]; }
+
+ensure_prereqs() {
+  print "=== app-record prerequisites ==="
+  # Bundle id IS API-registrable (unlike the app record). Ensure it, quietly.
+  local r; r="$(_asc register_bundle)"
+  print "  bundle id: $r"
+  if app_exists; then
+    print "  ✅ App Store Connect app record exists (id $(_asc app_id)). Nothing to create."
+    return 0
+  fi
+  return 1   # caller handles the one-time manual creation
 }
 
 submit() {
@@ -138,21 +181,13 @@ manual_gates() {
 EOF
 }
 
-case "${1:-guided}" in
-  check)   check ;;
-  create)  check && create_record ;;
-  video)   check && upload_video ;;
-  submit)  check && submit ;;
-  guided)
-    check || exit 1
-    pause "About to CREATE the ASC app record"
-    create_record
-    manual_gates
-    pause "Do the installer-cert + App Privacy publish now (browser), THEN continue"
-    submit
-    print "\n=== attaching the demo video (scripted) ==="
-    upload_video
-    print "\nSubmitted, video attached. If App Review still asks in Resolution Center, the video is at docs/app-store/appstore-demo.mov."
-    ;;
-  *) print "usage: $0 [check|create|video|submit]"; exit 2 ;;
+# This is a toolbox of verbs called by scripts/ship-it.sh (the orchestrator). Run
+# ship-it.sh for the full flow; the verbs below are for resuming a single stage.
+case "${1:-}" in
+  check)     check ;;
+  appcheck)  app_exists && print "app record EXISTS" || { print "app record DOES NOT EXIST (create it once — see SUBMIT-STEPS.md)"; exit 1; } ;;
+  prereqs)   check && ensure_prereqs ;;
+  video)     check && upload_video ;;
+  submit)    check && submit ;;
+  *) print "usage: $0 [check|appcheck|prereqs|video|submit]  (or run scripts/ship-it.sh for the full flow)"; exit 2 ;;
 esac

@@ -1,28 +1,24 @@
 #!/bin/zsh
-# ship-it.sh — Marlin → Mac App Store, push-button.
+# ship-it.sh — Marlin → Mac App Store deploy.
 #
-# Run this ONE script. It does everything that can be automated, in the correct order
-# for a FIRST submission, and STOPS only at the two browser steps Apple gives no API
-# for — printing exactly what to click each time, then continuing when you press Return.
+# Run this ONE script. It does everything automatable, in the correct order, and stops
+# only for the two one-time-per-app manual steps Apple gives no API for:
+#   (A) FIRST DEPLOY ONLY: create the app record (script detects it's missing, prints the
+#       exact ASC website steps, and exits; you do it once, re-run, done).
+#   (B) App Privacy → Publish "Data Not Collected" (once per app).
+# The bundle id is registered automatically (API). See docs/app-store/SUBMIT-STEPS.md.
 #
-#   scripts/ship-it.sh
-#
-# You do NOT need to read anything else or run anything else. The two manual moments are:
-#   (A) Register the bundle id  — only if it isn't already registered (script checks).
-#   (B) App Privacy → Publish   — once per app, portal only.
-# Both are explained at the moment they're needed.
-#
-# Order matters (encoded here so it can't go wrong):
-#   1. create the ASC app record
-#   2. push metadata + age rating          (the `metadata` lane)
-#   3. PAUSE: App Privacy publish           (browser — no API)
-#   4. build + sign + export the .pkg       (build-appstore.sh)
-#   5. upload the .pkg + SUBMIT for review  (the `submit_binary` lane — first-app-safe;
-#                                            the plain `submit` lane crashes on a brand-new
-#                                            app, fastlane #20538)
-#   6. attach the demo video                (appStoreReviewAttachments API)
+# Order (encoded here so it can't go wrong):
+#   1. app-record gate    — register bundle id (API); verify the app record exists
+#   2. metadata + rating  — the `metadata` lane
+#   3. PAUSE: App Privacy publish
+#   4. build + sign + export the .pkg   (build-appstore.sh)
+#   5. upload + SUBMIT for review       (`submit_binary` lane — first-app-safe; the plain
+#                                        `submit` lane crashes on a brand-new app, #20538)
+#   6. attach the demo video            (appStoreReviewAttachments API)
 #
 # After Apple APPROVES (not before), tag the release — the script reminds you.
+# Background + recovery: docs/app-store/SUBMIT-NOTES.md.
 set -u
 cd "$(dirname "$0")/.."
 BUNDLE="io.github.jschwefel-workshop.marlin"
@@ -35,25 +31,43 @@ die()    { print "\n\033[1;31mSTOP: $1\033[0m"; exit 1; }
 banner "0. Preconditions"
 [[ -f fastlane/.env ]] || print "  note: fastlane/.env not found — the Fastfile's on-disk defaults will be used."
 security find-identity -v 2>/dev/null | grep -q "Apple Distribution: JASON M SCHWEFEL" \
-  || die "Apple Distribution signing identity missing. Restore it from the iCloud .p12 escrow (see docs/app-store/SUBMIT-STEPS.md Step 0c)."
+  || die "Apple Distribution signing identity missing. Restore from the iCloud .p12 escrow — see docs/app-store/SUBMIT-NOTES.md (Recovery)."
 security find-identity -v 2>/dev/null | grep -q "3rd Party Mac Developer Installer" \
-  || die "Mac Installer Distribution identity missing. Restore/recreate it: docs/app-store/SUBMIT-STEPS.md Step 0c (scripts/provision-installer-cert.sh)."
+  || die "Mac Installer Distribution identity missing. Restore/recreate — docs/app-store/SUBMIT-NOTES.md (Recovery); scripts/provision-installer-cert.sh."
 [[ -f docs/app-store/appstore-demo.mov ]] || print "  warn: demo video not found at docs/app-store/appstore-demo.mov (step 6 will skip)."
 print "  ✅ both signing identities present."
 print "  Review contact: $(cat fastlane/metadata/review_information/first_name.txt) $(cat fastlane/metadata/review_information/last_name.txt), $(cat fastlane/metadata/review_information/phone_number.txt)"
 
-# ---- 1. create the app record ----------------------------------------------------
-banner "1. Create the App Store Connect app record"
-print "  (If it already exists, produce reports so and we continue — that's fine.)"
-scripts/submit-appstore.sh create || print "  (produce returned nonzero — usually 'already exists'. Continuing.)"
+# ---- 1. app-record gate (the ONE-TIME manual step, per app) ----------------------
+banner "1. App Store Connect app record"
+# The bundle id is registered automatically (API). The APP RECORD is the single thing
+# Apple refuses to create via any API (403 by design — website-only). So: if the record
+# already exists, everything from here is automated; if not, STOP with exact steps and
+# exit. This is the ONE manual action, needed only the FIRST time this app is deployed.
+if scripts/submit-appstore.sh prereqs; then
+  : # record exists — continue, fully automated
+else
+  cat <<EOF
 
-# If the bundle id wasn't registered, produce will have failed to create the app. Tell the
-# user how to register it, then let them retry this step.
-print "\n  Verify at https://appstoreconnect.apple.com  → Apps → is 'Marlin' listed?"
-pause "(A) If 'Marlin' is NOT there because the BUNDLE ID isn't registered: go to
-    developer.apple.com → Certificates, IDs & Profiles → Identifiers → + → App IDs →
-    App → description 'Marlin', bundle id $BUNDLE → Register.
-    Then re-run this script. If 'Marlin' IS listed, just continue."
+  ┌─ ONE-TIME SETUP (first deploy of this app only) ─────────────────────────┐
+  │ The App Store Connect *app record* does not exist yet. Apple provides NO   │
+  │ API to create it (403 by design) — it must be made once, by hand:          │
+  │                                                                            │
+  │   1. Open  https://appstoreconnect.apple.com  →  Apps  →  the “+”  → New App│
+  │   2. Platform:        macOS                                                 │
+  │      Name:            Marlin: Text & Markdown Editor                        │
+  │      Primary language: English (U.S.)                                       │
+  │      Bundle ID:       $BUNDLE  (already registered — pick it from the list) │
+  │      SKU:             Marlin                                                │
+  │      User Access:     Full Access                                          │
+  │   3. Click Create.                                                          │
+  │                                                                            │
+  │ Then re-run this script — it will detect the record and finish everything  │
+  │ else automatically. You never do this step again for this app.             │
+  └────────────────────────────────────────────────────────────────────────────┘
+EOF
+  exit 1
+fi
 
 # ---- 2. metadata + age rating ----------------------------------------------------
 banner "2. Push metadata, screenshots config, and age rating (4+)"
