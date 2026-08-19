@@ -10,9 +10,9 @@ Mac.
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-AppKit-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue)
 
-**Status:** working, **v2.8.0**. A native tabbed editor with syntax highlighting,
+**Status:** working, **v1.0.0**. A native tabbed editor with syntax highlighting,
 regex find/replace, find-in-all-tabs, Go to Line, a status bar with live word
 count, auto-indent, whitespace hygiene, manual language/encoding control,
 reload-on-external-change, PC-style navigation keys, an optional multi-root
@@ -341,7 +341,7 @@ numbers, find/replace, an editing scratchpad) and nods to the original's
 pencil-and-paper icon *concept* — not its implementation.
 
 Because of that, Marlin is **not a derivative work of gedit** and is **not bound by
-gedit's GPL license**; it is released under the MIT license below. "gedit" is the
+gedit's GPL license**; it is released under the Apache 2.0 license below. "gedit" is the
 name of the GNOME project; Marlin is an independent project and is not affiliated
 with or endorsed by it.
 
@@ -364,8 +364,9 @@ built.
 
 ## License
 
-Marlin is released under the **MIT License** — see [LICENSE](LICENSE). You're free
-to use, modify, and redistribute it, including commercially, with attribution.
+Marlin is released under the **Apache License 2.0** — see [LICENSE](LICENSE). You're
+free to use, modify, and redistribute it, including commercially, under the terms of
+that license (which includes an explicit patent grant).
 
 The bundled syntax-highlighting dependency,
 [HighlighterSwift](https://github.com/smittytone/HighlighterSwift), is MIT-licensed

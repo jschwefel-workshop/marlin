@@ -1,4 +1,4 @@
-# marlin Demo
+# Marlin Demo
 
 A **native macOS** text and Markdown editor.
 

@@ -1,7 +1,7 @@
 # Third-Party Licenses
 
 Marlin bundles the following open-source components. Their licenses are reproduced
-(or referenced) below. Marlin itself is MIT-licensed — see [LICENSE](LICENSE).
+(or referenced) below. Marlin itself is Apache-2.0-licensed — see [LICENSE](LICENSE).
 
 ---
 

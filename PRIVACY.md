@@ -21,7 +21,7 @@ Marlin is an offline text editor. Everything it does happens on your Mac:
   your file contents anywhere.
 - **Your preferences and recent-files list** are stored locally on your Mac using
   the standard macOS preferences system (`UserDefaults`). This information never
-  leaves your device and is accessible only to marlin.
+  leaves your device and is accessible only to Marlin.
 - **No network activity.** Marlin makes no network requests as part of its
   operation. The one exception is entirely at your initiative: if you click a web
   or email link inside a rendered Markdown preview, Marlin asks macOS to open that
@@ -71,5 +71,5 @@ Questions about this policy or Marlin's privacy practices:
 - **Issues:** https://github.com/jschwefel-workshop/marlin/issues
 - **Project:** https://github.com/jschwefel-workshop/marlin
 
-Marlin is free and open source under the MIT License. Its full source is public, so
+Marlin is free and open source under the Apache License 2.0. Its full source is public, so
 these statements can be verified against the code itself.

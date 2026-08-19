@@ -7,5 +7,5 @@ struct Greeter {
     }
 }
 
-let g = Greeter(name: "marlin")
+let g = Greeter(name: "Marlin")
 print(g.greet())

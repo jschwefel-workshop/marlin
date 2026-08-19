@@ -45,6 +45,6 @@ heavyweight runtime.
 
 ### Privacy
 - Runs in the macOS App Sandbox and collects no data of any kind.
-- Free and open source under the MIT license.
+- Free and open source under the Apache License 2.0.
 
 [1.0.0]: https://github.com/jschwefel-workshop/marlin/releases/tag/v1.0.0

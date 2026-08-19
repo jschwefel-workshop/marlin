@@ -82,7 +82,7 @@ FILES & SESSIONS
 • Faithful encoding handling (UTF-8/16/32, BOM-aware) and LF/CRLF line endings.
 
 Marlin runs in the macOS App Sandbox and collects no data of any kind. It's free
-and open source under the MIT license.
+and open source under the Apache License 2.0.
 ```
 
 ## What's New (per-update)

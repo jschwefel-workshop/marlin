@@ -10,7 +10,7 @@ owner's instruction (if it fails, that's an AutoPilot-agent matter, not this rep
 - [x] Master **regenerated from segments** and current; 85 steps, all ids unique,
       exactly ONE `terminate` as the final step, launch `include`d once.
 - [x] No `attach: true` anywhere → AutoPilot launches the app → **launch is on camera**.
-- [x] Installed `/Applications/marlin.app` present = **2.10.0 (328)** (what gets filmed).
+- [x] Installed `/Applications/marlin.app` present = **1.0.0** (what gets filmed).
 - [x] Fixtures staged to `/tmp/marlin-ap-*` (sandbox reads /tmp): demo.swift, demo.md,
       demo-cols.txt, folder (s-alpha.txt, s-bravo.txt).
 - [x] **Every menu title** the demo uses exists verbatim in `MainMenu.swift`

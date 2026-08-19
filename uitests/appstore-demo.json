@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "name": "marlin App Store demo walkthrough",
-  "comment": "App Store Guideline 2.1 review demo for marlin 2.10.0. BEGINS WITH LAUNCHING THE APP into a Swift file (only demo.swift in launchFiles, so the opening frame is the editor, not a preview). Shows: launch → syntax highlighting + line numbers + invisibles → type in the editor → DEMONSTRATE find & replace (type a term, replace it, Replace All) → open the Markdown file → live GFM preview. Run with --record --record-display to produce a .mov. Fixtures live in uitests/fixtures/ (demo.swift, demo.md); run uitests/stage-fixtures.sh first to stage them to /tmp/marlin-ap-* (the installed app is sandboxed and reads the staged copies). The editor (editorTextView) is only present on a code tab (a .md tab shows the preview instead); type with focus:false after an explicit focus click.",
+  "comment": "App Store Guideline 2.1 review demo for Marlin 1.0.0. BEGINS WITH LAUNCHING THE APP into a Swift file (only demo.swift in launchFiles, so the opening frame is the editor, not a preview). Shows: launch → syntax highlighting + line numbers + invisibles → type in the editor → DEMONSTRATE find & replace (type a term, replace it, Replace All) → open the Markdown file → live GFM preview. Run with --record --record-display to produce a .mov. Fixtures live in uitests/fixtures/ (demo.swift, demo.md); run uitests/stage-fixtures.sh first to stage them to /tmp/marlin-ap-* (the installed app is sandboxed and reads the staged copies). The editor (editorTextView) is only present on a code tab (a .md tab shows the preview instead); type with focus:false after an explicit focus click.",
   "target": {
     "path": "/tmp/marlin-derived/Build/Products/Debug/Marlin.app",
     "launchFiles": [

@@ -1,15 +1,12 @@
-# medit — Product Brief
+# Marlin — Product Brief
 
-> **Historical (medit-era).** This is a dated record from when the project was named **medit** (versions ~1.x–2.x, before the 2026 rebrand to **Marlin**). It is kept verbatim — names are **not** rewritten — because rewriting a dated record makes it lie about what was true then. For current docs, see the repo root and `docs/`.
-
-
-**Version:** 2.7.3 | **Platform:** macOS | **License:** MIT
+**Version:** 1.0.0 | **Platform:** macOS | **License:** Apache-2.0
 
 ---
 
 ## What it is
 
-medit is a native macOS text editor built in Swift and AppKit. It brings the simplicity of gedit — the classic GNOME editor — to macOS without the GTK port baggage. No Electron. No cross-platform compromises. A real Mac app.
+Marlin is a native macOS text and Markdown editor built in Swift and AppKit. It brings the simplicity of gedit — the classic GNOME editor — to macOS without the GTK port baggage. No Electron. No cross-platform compromises. A real Mac app.
 
 ---
 
@@ -17,7 +14,7 @@ medit is a native macOS text editor built in Swift and AppKit. It brings the sim
 
 macOS has two ends of the editor spectrum: heavyweight IDEs (Xcode, VS Code) and bare-bones system tools (TextEdit). Users who want a fast, capable, single-file or small-project editor — something you can open instantly, paste into, and close — have no great native option. BBEdit and Nova are powerful but priced as professional tools. TextEdit is primitive. Everything in between is an Electron port.
 
-medit fills that gap: a lightweight, polished, Mac-native editor for developers and writers who want a tool that does the job and gets out of the way.
+Marlin fills that gap: a lightweight, polished, Mac-native editor for developers and writers who want a tool that does the job and gets out of the way.
 
 ---
 
@@ -81,25 +78,26 @@ medit fills that gap: a lightweight, polished, Mac-native editor for developers 
 | Language | Swift |
 | UI framework | AppKit |
 | Architecture | Universal binary (x86_64 + arm64) |
-| macOS requirement | macOS 13 Ventura+ |
+| macOS requirement | macOS 14 Sonoma+ |
 | Sandbox | App Sandbox ON (files.user-selected.read-write + security-scoped bookmarks) |
-| Signing | Hardened runtime; ad-hoc for direct distribution |
-| Distribution | GitHub Releases (direct download .zip) |
-| App Store | Pre-staged; pending Apple Developer account |
-| CI | GitHub Actions — `swift test` (387 tests + AutoPilot GUI suite) |
-| License | MIT |
+| Signing | Hardened runtime; Apple Distribution (App Store) / ad-hoc (direct download) |
+| Distribution | Mac App Store + GitHub Releases (direct download .zip) |
+| CI | GitHub Actions (SwiftPM) + Forgejo CI — `swift test` (485 tests + AutoPilot GUI suite) |
+| License | Apache-2.0 |
 
 ---
 
 ## Current release
 
-**v2.7.3** — Drag-to-open fix. Dragging files from Finder onto the editor text area or the Folders sidebar now opens them as tabs. Root cause was NSTextView's internal drag-registration pipeline silently resetting any direct `registerForDraggedTypes` call on every property change; fixed by overriding `acceptableDragTypes`, `updateDragTypeRegistration`, `dragOperation(for:type:)`, and `readSelection(from:type:)` directly on the text view subclass.
+**v1.0.0** — first public release, and Marlin's Mac App Store debut. The app is the product formerly developed under the name *medit*, matured through the version arc below, then rebranded to **Marlin** for its 1.0.0 launch. Universal, sandboxed, and free.
 
 ---
 
-## Version arc
+## Heritage (as medit)
 
-| Version | What shipped |
+Marlin 1.0.0 is not a from-scratch 1.0 — it carries the full feature lineage built under the project's former name, **medit**, versions ~1.x–2.7.3. That heritage is recorded here so the depth behind a "1.0.0" is legible; Marlin itself has exactly one release, 1.0.0.
+
+| Version (as medit) | What shipped |
 |---|---|
 | 2.0 | Markdown preview + printing |
 | 2.1 | Markdown style bar |
@@ -114,9 +112,10 @@ medit fills that gap: a lightweight, polished, Mac-native editor for developers 
 | 2.7.0 | Multi-window support (⇧⌘N); full workspace session restore |
 | 2.7.1 | Multi-file open → tabs (not scattered windows); sidebar open regression fix |
 | 2.7.3 | Drag files from Finder onto editor text area or sidebar → opens as tabs |
+| **1.0.0 (as Marlin)** | Rebrand to Marlin; Mac App Store release; Apache-2.0 |
 
 ---
 
 ## What's not in scope
 
-medit is not an IDE. No debugger, no language server, no extensions marketplace, no git integration. It is an editor. The scope is intentionally narrow so the core experience stays fast and focused.
+Marlin is not an IDE. No debugger, no language server, no extensions marketplace, no git integration. It is an editor. The scope is intentionally narrow so the core experience stays fast and focused.

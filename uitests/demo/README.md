@@ -82,7 +82,7 @@ blocker; the current take is compliant.
 1. **Build channel.** The recording films the **Developer-ID** build 328 (the
    direct-download channel that runs locally). The App Store submission is build
    323 (the `.pkg`), which Gatekeeper will not run locally — so it cannot be
-   filmed directly. Both are the same Marlin 2.10.0 source; behavior in this demo
+   filmed directly. Both are the same Marlin 1.0.0 source; behavior in this demo
    is identical. The signing/distribution difference is invisible on screen.
 2. **Sandbox.** The Developer-ID build is **not** sandboxed (the App Store build
    is). The only sandbox-observable difference is file-access prompts, which this

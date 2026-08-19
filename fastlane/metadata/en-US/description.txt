@@ -29,4 +29,4 @@ FILES & SESSIONS
 • Reopens your last session and remembers your window's size and position.
 • Faithful encoding handling (UTF-8/16/32, BOM-aware) and LF/CRLF line endings.
 
-Marlin runs in the macOS App Sandbox and collects no data of any kind. It's free and open source under the MIT license.
+Marlin runs in the macOS App Sandbox and collects no data of any kind. It's free and open source under the Apache License 2.0.

@@ -700,5 +700,5 @@ Sidebar**, and **Show Recent Files in Sidebar**.
 
 ---
 
-*Marlin is open source under the MIT license. See the [README](../README.md) for
+*Marlin is open source under the Apache License 2.0. See the [README](../README.md) for
 build instructions, architecture, and contribution notes.*
