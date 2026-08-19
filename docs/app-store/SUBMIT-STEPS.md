@@ -1,59 +1,62 @@
 # Marlin — App Store deploy
 
-The whole submission is one script. There is exactly **one** manual action, needed only
-the **first time** an app is deployed (see the box below). After that, every deploy is
-fully automated.
+Two parts, in order: a **one-time setup** you do by hand the first time an app is ever
+deployed, then the **deploy command** you run every time after. Do NOT run the deploy
+command before the one-time setup is done — on a fresh app it will just stop and send you
+back here.
 
 Background and the "why" behind every step live in **`SUBMIT-NOTES.md`** (same folder).
 This file is the procedure; that file is the reference.
 
 ---
 
-## Deploy
+## STEP 1 — one-time setup (first deploy of an app only; skip if already done)
 
-```
-cd /Users/jschwefel/repositories/jschwefel-workshop/marlin
-scripts/ship-it.sh
-```
-
-`ship-it.sh` runs the full pipeline and prints what it's doing at each stage. It only
-ever stops for two reasons:
-
-- **First deploy of the app** — it detects the App Store Connect *app record* doesn't
-  exist yet and stops with exact instructions (the one-time box below). You do that once,
-  re-run, done.
-- **App Privacy** — a one-time-per-app "Data Not Collected" publish it pauses for.
-
-Everything else — bundle-id registration, metadata, age rating, screenshots, build,
-signing, upload, submit for review, and attaching the demo video — is automated.
-
-**After Apple APPROVES (not before):**
-```
-git tag v1.0.0 && git push origin v1.0.0
-```
-
----
-
-## ⚠️ FIRST-TIME-ONLY — create the app record (once per application)
-
-**This is the single step Apple provides no API for** — the App Store Connect *app
-record*. Apple returns `403` for any API attempt to create one, by design (app records
-are website-only). `ship-it.sh` detects the missing record and stops here; do this once,
-then never again for this app:
+**Create the App Store Connect app record.** This is the single thing Apple provides no
+API for — it returns `403` for any programmatic attempt, by design (app records are
+website-only). It needs your Apple ID login + 2FA, so it can't be scripted. You do it
+once per app and never again.
 
 1. Open **https://appstoreconnect.apple.com → Apps → `+` → New App**
 2. Fill in:
    - **Platform:** macOS
    - **Name:** Marlin: Text & Markdown Editor
    - **Primary language:** English (U.S.)
-   - **Bundle ID:** `io.github.jschwefel-workshop.marlin` — already registered; pick it
-     from the dropdown (the script registers the bundle id for you via the API)
+   - **Bundle ID:** `io.github.jschwefel-workshop.marlin` — pick it from the dropdown
+     (it's already registered; the deploy script does that part via the API)
    - **SKU:** Marlin
    - **User Access:** Full Access
 3. Click **Create**.
-4. Re-run `scripts/ship-it.sh` — it detects the record and finishes automatically.
 
-*(Requires your Apple ID login + 2FA — which is exactly why it can't be scripted.)*
+*(One more one-time-per-app item — App Privacy "Data Not Collected" — the deploy command
+pauses for it in STEP 2 and tells you exactly what to click. You can also do it now in the
+same session: ASC → the app → App Store → App Privacy → answer → Publish.)*
+
+Once the app record exists, you never touch STEP 1 again for this app. Go to STEP 2.
+
+---
+
+## STEP 2 — deploy (every time)
+
+```
+cd /Users/jschwefel/repositories/jschwefel-workshop/marlin
+scripts/ship-it.sh
+```
+
+`ship-it.sh` runs the full pipeline and prints what it's doing at each stage. It stops
+only for **App Privacy** (STEP 1's second item) if you haven't published it yet — it tells
+you exactly what to click, you do it, press Return, and it continues.
+
+Everything else — bundle-id registration, metadata, age rating, screenshots, build,
+signing, upload, submit for review, and attaching the demo video — is automated.
+
+If the app record doesn't exist yet (STEP 1 not done), the script detects it, prints the
+STEP 1 instructions, and exits — nothing half-run. Do STEP 1, re-run.
+
+**After Apple APPROVES (not before):**
+```
+git tag v1.0.0 && git push origin v1.0.0
+```
 
 ---
 
