@@ -12,27 +12,28 @@ This file is the procedure; that file is the reference.
 
 ## STEP 1 — one-time setup (first deploy of an app only; skip if already done)
 
-**Create the App Store Connect app record.** This is the single thing Apple provides no
-API for — it returns `403` for any programmatic attempt, by design (app records are
-website-only). It needs your Apple ID login + 2FA, so it can't be scripted. You do it
-once per app and never again.
+Two things, done in one App Store Connect session. Both are website-only (no API), both
+are once-per-app, both need your Apple ID login + 2FA. Do them together while you're in
+there, and the deploy command in STEP 2 then runs with nothing to pause for.
 
-1. Open **https://appstoreconnect.apple.com → Apps → `+` → New App**
-2. Fill in:
-   - **Platform:** macOS
-   - **Name:** Marlin: Text & Markdown Editor
-   - **Primary language:** English (U.S.)
-   - **Bundle ID:** `io.github.jschwefel-workshop.marlin` — pick it from the dropdown
-     (it's already registered; the deploy script does that part via the API)
-   - **SKU:** Marlin
-   - **User Access:** Full Access
-3. Click **Create**.
+**1a. Create the app record.** Open
+**https://appstoreconnect.apple.com → Apps → `+` → New App** and fill in:
+- **Platform:** macOS
+- **Name:** Marlin: Text & Markdown Editor
+- **Primary language:** English (U.S.)
+- **Bundle ID:** `io.github.jschwefel-workshop.marlin` — pick it from the dropdown
+  (it's already registered; the deploy script does that part via the API)
+- **SKU:** Marlin
+- **User Access:** Full Access
 
-*(One more one-time-per-app item — App Privacy "Data Not Collected" — the deploy command
-pauses for it in STEP 2 and tells you exactly what to click. You can also do it now in the
-same session: ASC → the app → App Store → App Privacy → answer → Publish.)*
+Click **Create**.
 
-Once the app record exists, you never touch STEP 1 again for this app. Go to STEP 2.
+**1b. Publish App Privacy — right now, same session.** In the app you just created:
+**App Store → App Privacy** → answer **"Data Not Collected"** → **Publish** (top-right) →
+confirm. (This attaches to the app record, not to a version, so it's available as soon as
+the record exists. Submission is rejected without it.)
+
+Once both are done you never touch STEP 1 again for this app. Go to STEP 2.
 
 ---
 
@@ -43,12 +44,11 @@ cd /Users/jschwefel/repositories/jschwefel-workshop/marlin
 scripts/ship-it.sh
 ```
 
-`ship-it.sh` runs the full pipeline and prints what it's doing at each stage. It stops
-only for **App Privacy** (STEP 1's second item) if you haven't published it yet — it tells
-you exactly what to click, you do it, press Return, and it continues.
-
-Everything else — bundle-id registration, metadata, age rating, screenshots, build,
-signing, upload, submit for review, and attaching the demo video — is automated.
+`ship-it.sh` runs the full pipeline unattended and prints what it's doing at each stage.
+With STEP 1 done, there is nothing to click — it registers the bundle id, pushes metadata
++ age rating, builds + signs, uploads, submits for review, and attaches the demo video.
+It pauses once to let you confirm App Privacy is published (STEP 1b) — press Return and it
+continues.
 
 If the app record doesn't exist yet (STEP 1 not done), the script detects it, prints the
 STEP 1 instructions, and exits — nothing half-run. Do STEP 1, re-run.
@@ -70,7 +70,7 @@ stops on an error.
 | 0 | Preconditions | signing identities present, `.env`, metadata, demo video | ✅ |
 | 1 | App record | register bundle id (API) + verify app record exists | ✅ / ⚠️ first-time-only manual |
 | 2 | Metadata + age rating | `fastlane mac metadata` (description, keywords, screenshots, 4+, review contact) | ✅ |
-| 3 | App Privacy | pause → publish "Data Not Collected" in ASC | ⚠️ once per app |
+| 3 | App Privacy | pause to confirm it's published (done in STEP 1b) | ⚠️ once per app (STEP 1b) |
 | 4 | Build + sign + export | `scripts/build-appstore.sh` → signed `.pkg` | ✅ |
 | 5 | Upload + submit | `fastlane mac submit_binary` (first-app-safe lane) | ✅ |
 | 6 | Attach demo video | `scripts/submit-appstore.sh video` (appStoreReviewAttachments API) | ✅ |

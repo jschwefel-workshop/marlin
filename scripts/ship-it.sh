@@ -1,12 +1,13 @@
 #!/bin/zsh
 # ship-it.sh — Marlin → Mac App Store deploy.
 #
-# Run this ONE script. It does everything automatable, in the correct order, and stops
-# only for the two one-time-per-app manual steps Apple gives no API for:
-#   (A) FIRST DEPLOY ONLY: create the app record (script detects it's missing, prints the
-#       exact ASC website steps, and exits; you do it once, re-run, done).
-#   (B) App Privacy → Publish "Data Not Collected" (once per app).
-# The bundle id is registered automatically (API). See docs/app-store/SUBMIT-STEPS.md.
+# Run this ONE script. It does everything automatable, in the correct order. The two
+# one-time-per-app manual steps Apple gives no API for — creating the app record and
+# publishing App Privacy — are STEP 1 in docs/app-store/SUBMIT-STEPS.md, done together in
+# one ASC session before you ever run this. If the app record is missing, this script
+# detects it, prints the STEP 1 instructions, and exits. Otherwise it runs unattended,
+# pausing once only to let you confirm App Privacy is published.
+# The bundle id is registered automatically (API).
 #
 # Order (encoded here so it can't go wrong):
 #   1. app-record gate    — register bundle id (API); verify the app record exists
@@ -73,11 +74,12 @@ fi
 banner "2. Push metadata, screenshots config, and age rating (4+)"
 ( cd fastlane && fastlane mac metadata ) || die "metadata lane failed — read the error above."
 
-# ---- 3. App Privacy (manual, no API) ---------------------------------------------
-banner "3. App Privacy — the one step with no API"
-pause "(B) In App Store Connect → Marlin → App Store → (left) App Privacy:
-    click 'Get Started' / 'Edit', answer 'Data Not Collected', then PUBLISH (top-right).
-    Submission WILL be rejected without this. Do it now, then continue."
+# ---- 3. App Privacy confirm (done once in STEP 1b; no API to verify it) -----------
+banner "3. App Privacy — confirm it's published"
+pause "App Privacy should already be published (STEP 1b: 'Data Not Collected').
+    If it is, just press Return. If you skipped it: App Store Connect → Marlin →
+    App Store → App Privacy → answer 'Data Not Collected' → Publish. Submission is
+    rejected without it."
 
 # ---- 4. build + sign + export ----------------------------------------------------
 banner "4. Build, sign, and export the App Store .pkg"
