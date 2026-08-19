@@ -74,9 +74,9 @@ fi
 banner "2. Push metadata, screenshots config, and age rating (4+)"
 ( cd fastlane && fastlane mac metadata ) || die "metadata lane failed — read the error above."
 
-# ---- 3. App Privacy confirm (done once in STEP 1; no API to verify it) ------------
+# ---- 3. App Privacy confirm (done once in STEP 1.2; no API to verify it) ----------
 banner "3. App Privacy — confirm it's published"
-pause "App Privacy should already be published (STEP 1: 'Data Not Collected').
+pause "App Privacy should already be published (STEP 1.2: 'Data Not Collected').
     If it is, just press Return. If you skipped it: App Store Connect → Marlin →
     App Store → App Privacy → answer 'Data Not Collected' → Publish. Submission is
     rejected without it."

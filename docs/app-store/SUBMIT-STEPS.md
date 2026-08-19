@@ -16,7 +16,7 @@ Two actions in one App Store Connect session. Both are website-only (no API), on
 app, and need your Apple ID login + 2FA. Do them together and the deploy command in
 STEP 2 runs with nothing to pause for.
 
-**Create the app record.** Open
+**1.1 — Create the app record.** Open
 **https://appstoreconnect.apple.com → Apps → `+` → New App** and fill in:
 - **Platform:** macOS
 - **Name:** Marlin: Text & Markdown Editor
@@ -28,7 +28,7 @@ STEP 2 runs with nothing to pause for.
 
 Click **Create**.
 
-**Publish App Privacy** — same session, in the app you just created:
+**1.2 — Publish App Privacy** — same session, in the app you just created:
 **App Store → App Privacy** → answer **"Data Not Collected"** → **Publish** (top-right) →
 confirm. (It attaches to the app record, not to a version, so it's available as soon as
 the record exists. Submission is rejected without it.)
@@ -47,8 +47,8 @@ scripts/ship-it.sh
 `ship-it.sh` runs the full pipeline unattended and prints what it's doing at each stage.
 With STEP 1 done, there is nothing to click — it registers the bundle id, pushes metadata
 + age rating, builds + signs, uploads, submits for review, and attaches the demo video.
-It pauses once to let you confirm App Privacy is published — press Return and it
-continues.
+It pauses once to let you confirm App Privacy is published (STEP 1.2) — press Return and
+it continues.
 
 If the app record doesn't exist yet (STEP 1 not done), the script detects it, prints the
 STEP 1 instructions, and exits — nothing half-run. Do STEP 1, re-run.
@@ -70,7 +70,7 @@ stops on an error.
 | 0 | Preconditions | signing identities present, `.env`, metadata, demo video | ✅ |
 | 1 | App record | register bundle id (API) + verify app record exists | ✅ / ⚠️ first-time-only manual |
 | 2 | Metadata + age rating | `fastlane mac metadata` (description, keywords, screenshots, 4+, review contact) | ✅ |
-| 3 | App Privacy | pause to confirm it's published (done in STEP 1) | ⚠️ once per app (STEP 1) |
+| 3 | App Privacy | pause to confirm it's published (done in STEP 1.2) | ⚠️ once per app (STEP 1.2) |
 | 4 | Build + sign + export | `scripts/build-appstore.sh` → signed `.pkg` | ✅ |
 | 5 | Upload + submit | `fastlane mac submit_binary` (first-app-safe lane) | ✅ |
 | 6 | Attach demo video | `scripts/submit-appstore.sh video` (appStoreReviewAttachments API) | ✅ |
