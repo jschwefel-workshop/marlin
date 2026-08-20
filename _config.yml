@@ -1,17 +1,12 @@
-# GitHub Pages (Jekyll) config — serves the privacy policy as a clean, standalone
-# rendered page for the App Store privacy-policy URL. Minimal by design: this repo
-# is a Swift package, not a website; Pages exists here only for PRIVACY.md.
-theme: jekyll-theme-cayman
+# GitHub Pages config. Pages exists on this repo ONLY to serve the standalone
+# privacy page at /privacy/ (privacy/index.html) as-is — no theme, no layout, no
+# markdown processing of it. Nothing else in this Swift-package repo is a website.
 title: Marlin
-description: A native macOS text and Markdown editor.
-
-# Build only what we want as pages; keep the rest of the repo out of the site.
-include:
-  - PRIVACY.md
+# Keep the source tree out of the built site; only privacy/ needs to be served.
 exclude:
   - "*.swift"
-  - "Package.swift"
-  - "Package.resolved"
+  - Package.swift
+  - Package.resolved
   - Sources
   - Tests
   - App
