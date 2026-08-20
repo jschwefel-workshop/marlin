@@ -116,7 +116,7 @@ changelog is fix-framed for existing users. Same version, two audiences.)*
 ## Privacy
 
 - **Privacy nutrition label:** *Data Not Collected.*
-- **Privacy policy URL:** `https://github.com/jschwefel-workshop/marlin/blob/main/PRIVACY.md`
+- **Privacy policy URL:** `https://jschwefel-workshop.github.io/marlin/privacy/` (GitHub Pages — a clean rendered page; the repo file is `PRIVACY.md`)
   (`PRIVACY.md` is in the repo root — a full, honest zero-data-collection policy:
   states no collection, effective date, GDPR/CCPA/COPPA applicability, changes clause,
   contact. Renders at that URL once the v2.10.0 branch merges to `main`.)
