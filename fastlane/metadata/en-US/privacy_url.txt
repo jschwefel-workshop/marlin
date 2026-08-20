@@ -1,1 +1,1 @@
-https://github.com/jschwefel-workshop/marlin/blob/main/PRIVACY.md
+https://jschwefel-workshop.github.io/marlin/privacy/

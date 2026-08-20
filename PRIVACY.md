@@ -1,3 +1,9 @@
+---
+layout: default
+title: Privacy Policy
+permalink: /privacy/
+---
+
 # Marlin — Privacy Policy
 
 **Effective date:** 2026-08-13
